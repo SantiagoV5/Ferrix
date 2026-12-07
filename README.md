@@ -1,75 +1,105 @@
 # Ferrix
 
-Sistema de gestión de productos e inventarios con control de acceso por perfiles (vendedor y administrador), construido con Spring Boot bajo arquitectura de microservicios y desplegado con Docker.
+Ferrix es una aplicación web empresarial para ofrecer productos y gestionar usuarios, inventario y ventas. El proyecto usa Spring Boot, PostgreSQL, React y Docker, con microservicios independientes y un API Gateway.
 
-> Proyecto final de **Desarrollo de Software III** — Universidad del Valle, Sede Tuluá.
+## Estado actual
 
-## Perfiles
+Ya están preparados PostgreSQL, el microservicio de usuarios y el API Gateway. Los microservicios de productos, inventario y ventas, y el frontend todavía están pendientes de implementación.
 
-- **Vendedor:** consulta productos y disponibilidad, y registra movimientos de inventario.
-- **Administrador:** gestiona productos, inventario y usuarios.
+| Componente | Puerto | Responsabilidad |
+|---|---:|---|
+| API Gateway | 8080 | Entrada HTTP y rutas hacia los servicios |
+| MS Usuarios | 8081 | Registro, autenticación, JWT y administración de usuarios |
+| PostgreSQL | 5432 | Persistencia; el esquema `usuarios` lo usa MS Usuarios |
 
-## Arquitectura
+Los roles del sistema son `ADMIN` y `CLIENTE`. El registro público siempre crea cuentas `CLIENTE`; las operaciones de administración requieren una cuenta `ADMIN`.
 
-Cada microservicio corre en su propio contenedor y todas las peticiones entran por el API Gateway.
+## Requisitos
 
-| Servicio | Función |
-|----------|---------|
-| `api-gateway` | Punto de entrada único (patrón API Gateway) |
-| `auth-service` | Usuarios, autenticación y roles |
-| `product-service` | Catálogo de productos |
-| `inventory-service` | Stock y movimientos de inventario |
-
-Cada servicio sigue el patrón **DTO + Service + Repository**.
-
-## Modelo de datos
-
-| Tabla | Descripción |
-|-------|-------------|
-| `usuarios` | Usuarios y rol (vendedor / administrador) |
-| `productos` | Catálogo de productos |
-| `movimientos_inventario` | Entradas y salidas, con FK a `productos` y `usuarios` |
-| `alertas_stock` | Alertas por stock bajo, con FK a `productos` |
-
-> Modelo preliminar, sujeto a ajustes durante el desarrollo.
-
-## Tecnologías
-
-- Java + Spring Boot (Spring Web, Spring Data JPA)
-- MySQL o PostgreSQL (por definir)
-- Frontend: Thymeleaf o React (por definir)
 - Docker y Docker Compose
-- Git y GitHub
+- OpenSSL para generar la clave JWT
 
-## Ejecución
+## Configuración y ejecución local
 
-Requisitos: Docker y Docker Compose.
+Desde la raíz del repositorio:
+
+1. Crea el archivo local de variables:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Edita `.env`: establece `POSTGRES_PASSWORD` y pega en `JWT_SECRET` el resultado de:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+   No compartas ni subas `.env` al repositorio.
+
+3. Construye e inicia PostgreSQL, MS Usuarios y el Gateway:
+
+   ```bash
+   docker compose --env-file .env -f infrastructure/docker-compose.yml up --build -d
+   ```
+
+4. Revisa el estado y los logs:
+
+   ```bash
+   docker compose --env-file .env -f infrastructure/docker-compose.yml ps
+   docker compose --env-file .env -f infrastructure/docker-compose.yml logs -f ms-usuarios api-gateway
+   ```
+
+El Gateway queda disponible en `http://localhost:8080`; MS Usuarios también se publica en `http://localhost:8081` para pruebas locales. Para detener los servicios:
 
 ```bash
-git clone https://github.com/TU_USUARIO/ferrix.git
-cd ferrix
-docker compose up --build
+docker compose --env-file .env -f infrastructure/docker-compose.yml down
 ```
 
-Los datos iniciales se cargan automáticamente al levantar los servicios.
+Los datos de PostgreSQL se conservan en el volumen `postgres_data`.
 
-## Estructura del repositorio
+## Interfaz de prueba
 
-```
-ferrix/
-├── api-gateway/
-├── auth-service/
-├── product-service/
-├── inventory-service/
-├── frontend/
-├── docker-compose.yml
-└── README.md
+Con Docker Compose activo, inicia el frontend desde otra terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Equipo
+Abre la URL que muestra Vite (normalmente `http://localhost:5173`). El servidor de desarrollo reenvía `/api` al Gateway en `http://localhost:8080`. La interfaz permite registrar un cliente, iniciar sesión y probar la autorización de `GET /api/usuarios`; un cliente autenticado debe recibir `403`, mientras que un administrador debe poder ver la lista.
 
-- Santiago — [@TU_USUARIO](https://github.com/TU_USUARIO)
+## Crear el primer administrador
 
-## Licencia
+El registro público no permite crear administradores. Para preparar el primer `ADMIN`, establece en `.env`:
 
-Distribuido bajo licencia MIT. Ver [LICENSE](LICENSE).
+```dotenv
+ADMIN_BOOTSTRAP_ENABLED=true
+ADMIN_BOOTSTRAP_NAME=Administrador Ferrix
+ADMIN_BOOTSTRAP_EMAIL=admin@ferrix.local
+ADMIN_BOOTSTRAP_PASSWORD=elige-una-clave-segura-de-12-caracteres-o-mas
+```
+
+Inicia o reinicia MS Usuarios para ejecutar el bootstrap. Luego cambia `ADMIN_BOOTSTRAP_ENABLED=false` en `.env` y reinicia el servicio. El bootstrap solo crea la cuenta si aún no existe un usuario `ADMIN`.
+
+Para aplicar los cambios de `.env`, recrea el contenedor después de cada edición:
+
+```bash
+docker compose --env-file .env -f infrastructure/docker-compose.yml up -d --force-recreate ms-usuarios
+```
+
+## Endpoints disponibles
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| `POST` | `/api/auth/registro` | Público; registra un `CLIENTE` |
+| `POST` | `/api/auth/login` | Público; devuelve un JWT |
+| `GET` | `/api/usuarios` | Requiere JWT de `ADMIN` |
+| `GET` | `/api/usuarios/{id}` | Requiere JWT de `ADMIN` |
+| `POST` | `/api/usuarios` | Requiere JWT de `ADMIN` |
+| `PATCH` | `/api/usuarios/{id}/desactivar` | Requiere JWT de `ADMIN` |
+
+Las rutas de autenticación y usuarios están disponibles tanto directamente en el puerto `8081` como a través del Gateway en el `8080`.
+
+Para ver los cuerpos JSON, roles requeridos y códigos de respuesta de cada endpoint, consulta el [contrato REST de Usuarios](docs/documentacion/contrato-api-usuarios.md).
