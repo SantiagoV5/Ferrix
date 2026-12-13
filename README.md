@@ -4,13 +4,14 @@ Ferrix es una aplicación web empresarial para ofrecer productos y gestionar usu
 
 ## Estado actual
 
-Ya están preparados PostgreSQL, el microservicio de usuarios y el API Gateway. Los microservicios de productos, inventario y ventas, y el frontend todavía están pendientes de implementación.
+Ya están preparados PostgreSQL, los microservicios de usuarios y productos, y el API Gateway. Los microservicios de inventario y ventas y el frontend todavía están pendientes de implementación.
 
 | Componente | Puerto | Responsabilidad |
 |---|---:|---|
 | API Gateway | 8080 | Entrada HTTP y rutas hacia los servicios |
 | MS Usuarios | 8081 | Registro, autenticación, JWT y administración de usuarios |
-| PostgreSQL | 5432 | Persistencia; el esquema `usuarios` lo usa MS Usuarios |
+| MS Productos | 8082 | Catálogo de productos y categorías |
+| PostgreSQL | 5432 | Persistencia; los esquemas `usuarios` y `productos` están aislados |
 
 Los roles del sistema son `ADMIN` y `CLIENTE`. El registro público siempre crea cuentas `CLIENTE`; las operaciones de administración requieren una cuenta `ADMIN`.
 
@@ -37,7 +38,7 @@ Desde la raíz del repositorio:
 
    No compartas ni subas `.env` al repositorio.
 
-3. Construye e inicia PostgreSQL, MS Usuarios y el Gateway:
+3. Construye e inicia PostgreSQL, MS Usuarios, MS Productos y el Gateway:
 
    ```bash
    docker compose --env-file .env -f infrastructure/docker-compose.yml up --build -d
@@ -47,7 +48,7 @@ Desde la raíz del repositorio:
 
    ```bash
    docker compose --env-file .env -f infrastructure/docker-compose.yml ps
-   docker compose --env-file .env -f infrastructure/docker-compose.yml logs -f ms-usuarios api-gateway
+   docker compose --env-file .env -f infrastructure/docker-compose.yml logs -f ms-usuarios ms-productos api-gateway
    ```
 
 El Gateway queda disponible en `http://localhost:8080`; MS Usuarios también se publica en `http://localhost:8081` para pruebas locales. Para detener los servicios:
@@ -100,6 +101,7 @@ docker compose --env-file .env -f infrastructure/docker-compose.yml up -d --forc
 | `POST` | `/api/usuarios` | Requiere JWT de `ADMIN` |
 | `PATCH` | `/api/usuarios/{id}/desactivar` | Requiere JWT de `ADMIN` |
 
-Las rutas de autenticación y usuarios están disponibles tanto directamente en el puerto `8081` como a través del Gateway en el `8080`.
+Las rutas de autenticación y usuarios están disponibles tanto directamente en el puerto `8081` como a través del Gateway en el `8080`. Los endpoints del catálogo se sirven directamente en `8082` y también a través del Gateway en `8080`.
 
 Para ver los cuerpos JSON, roles requeridos y códigos de respuesta de cada endpoint, consulta el [contrato REST de Usuarios](docs/documentacion/contrato-api-usuarios.md).
+El detalle de campos, operaciones y errores del catálogo está en el [contrato REST de Productos y Categorías](docs/documentacion/contrato-api-productos.md).
