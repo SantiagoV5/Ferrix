@@ -64,6 +64,7 @@ services:
       DB_USERNAME: ${POSTGRES_USER:-ferrix}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PRODUCTS_SERVICE_URL: http://ms-productos:8082
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
       - "${INVENTORY_PORT:-8083}:8083"
     depends_on:
@@ -78,11 +79,13 @@ services:
     environment:
       USERS_SERVICE_URL: http://ms-usuarios:8081
       PRODUCTS_SERVICE_URL: http://ms-productos:8082
+      INVENTORY_SERVICE_URL: http://ms-inventario:8083
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
       - ms-usuarios
       - ms-productos
+      - ms-inventario
 
 volumes:
   postgres_data:
