@@ -63,6 +63,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ferrix}?currentSchema=inventario
       DB_USERNAME: ${POSTGRES_USER:-ferrix}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PRODUCTS_SERVICE_URL: http://ms-productos:8082
     ports:
       - "${INVENTORY_PORT:-8083}:8083"
     depends_on:
