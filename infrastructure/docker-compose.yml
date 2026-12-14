@@ -54,6 +54,23 @@ services:
       postgres:
         condition: service_healthy
 
+  ms-inventario:
+    build:
+      context: ../backend/ms-inventario
+    container_name: ferrix-ms-inventario
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ferrix}?currentSchema=inventario
+      DB_USERNAME: ${POSTGRES_USER:-ferrix}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PRODUCTS_SERVICE_URL: http://ms-productos:8082
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    ports:
+      - "${INVENTORY_PORT:-8083}:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   api-gateway:
     build:
       context: ../backend/api-gateway
@@ -62,11 +79,13 @@ services:
     environment:
       USERS_SERVICE_URL: http://ms-usuarios:8081
       PRODUCTS_SERVICE_URL: http://ms-productos:8082
+      INVENTORY_SERVICE_URL: http://ms-inventario:8083
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
       - ms-usuarios
       - ms-productos
+      - ms-inventario
 
 volumes:
   postgres_data:
