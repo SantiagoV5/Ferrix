@@ -54,6 +54,21 @@ services:
       postgres:
         condition: service_healthy
 
+  ms-inventario:
+    build:
+      context: ../backend/ms-inventario
+    container_name: ferrix-ms-inventario
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ferrix}?currentSchema=inventario
+      DB_USERNAME: ${POSTGRES_USER:-ferrix}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "${INVENTORY_PORT:-8083}:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   api-gateway:
     build:
       context: ../backend/api-gateway
