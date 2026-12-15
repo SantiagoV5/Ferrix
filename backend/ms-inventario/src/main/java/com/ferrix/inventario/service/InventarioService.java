@@ -1,6 +1,7 @@
 package com.ferrix.inventario.service;
 
 import com.ferrix.inventario.client.ProductoClient;
+import com.ferrix.inventario.dto.DisponibilidadResponse;
 import com.ferrix.inventario.dto.InventarioRequest;
 import com.ferrix.inventario.dto.InventarioResponse;
 import com.ferrix.inventario.dto.StockMinimoRequest;
@@ -58,6 +59,14 @@ public class InventarioService {
         return aRespuesta(inventarioRepository.findByProductoId(productoId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No hay inventario para el producto con ID " + productoId)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<DisponibilidadResponse> consultarDisponibilidad(List<Long> productoIds) {
+        return inventarioRepository.findByProductoIdIn(productoIds).stream()
+                .map(inventario -> new DisponibilidadResponse(
+                        inventario.getProductoId(), inventario.getCantidad(), estadoDe(inventario)))
+                .toList();
     }
 
     public InventarioResponse crear(InventarioRequest request) {

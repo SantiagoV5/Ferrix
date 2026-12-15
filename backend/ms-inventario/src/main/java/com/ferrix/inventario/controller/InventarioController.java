@@ -1,5 +1,6 @@
 package com.ferrix.inventario.controller;
 
+import com.ferrix.inventario.dto.DisponibilidadResponse;
 import com.ferrix.inventario.dto.InventarioRequest;
 import com.ferrix.inventario.dto.InventarioResponse;
 import com.ferrix.inventario.dto.StockMinimoRequest;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -32,6 +34,11 @@ public class InventarioController {
     @GetMapping
     public List<InventarioResponse> listar() {
         return inventarioService.listar();
+    }
+
+    @GetMapping("/disponibilidad")
+    public List<DisponibilidadResponse> consultarDisponibilidad(@RequestParam List<Long> productoIds) {
+        return inventarioService.consultarDisponibilidad(productoIds);
     }
 
     @GetMapping("/stock-bajo")

@@ -22,12 +22,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            @Value("${jwt.secret}") String secret) throws Exception {
+            @Value("${jwt.secret}") String secret,
+            @Value("${interno.clave}") String claveInterna) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/interno/**").hasRole("SERVICIO")
+                        .requestMatchers(HttpMethod.GET, "/api/inventario/disponibilidad").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/inventario/producto/*").authenticated()
                         .anyRequest().hasRole("ADMIN"))
                 .exceptionHandling(exceptions -> exceptions
@@ -37,6 +40,7 @@ public class SecurityConfig {
                                 response, HttpServletResponse.SC_FORBIDDEN,
                                 "No tienes permisos para esta operacion")))
                 .addFilterBefore(new JwtAuthenticationFilter(secret), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new ClaveInternaFilter(claveInterna), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

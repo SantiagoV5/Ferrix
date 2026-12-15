@@ -1,6 +1,7 @@
 package com.ferrix.inventario.controller;
 
 import com.ferrix.inventario.client.ProductoClient;
+import com.ferrix.inventario.repository.DescuentoCompraRepository;
 import com.ferrix.inventario.repository.InventarioRepository;
 import com.ferrix.inventario.repository.MovimientoInventarioRepository;
 import io.jsonwebtoken.Jwts;
@@ -44,6 +45,9 @@ class InventarioApiTest {
     @Autowired
     private MovimientoInventarioRepository movimientoRepository;
 
+    @Autowired
+    private DescuentoCompraRepository descuentoRepository;
+
     @MockitoBean
     private ProductoClient productoClient;
 
@@ -52,6 +56,7 @@ class InventarioApiTest {
 
     @BeforeEach
     void limpiarDatos() {
+        descuentoRepository.deleteAll();
         movimientoRepository.deleteAll();
         inventarioRepository.deleteAll();
     }
@@ -159,6 +164,53 @@ class InventarioApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"cantidad\":1,\"motivo\":\"Intento\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void descuentaTodaLaCompraUnaSolaVez() throws Exception {
+        crearInventario(1, 10, 3).andExpect(status().isCreated());
+        crearInventario(2, 5, 1).andExpect(status().isCreated());
+        String compra = "{\"compraId\":7,\"items\":[{\"productoId\":1,\"cantidad\":4},{\"productoId\":2,\"cantidad\":5}]}";
+
+        descontar("clave-de-pruebas", compra).andExpect(status().isNoContent());
+        descontar("clave-de-pruebas", compra).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/inventario/disponibilidad").param("productoIds", "1,2,99"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.productoId == 1)].cantidad").value(6))
+                .andExpect(jsonPath("$[?(@.productoId == 2)].estado").value("AGOTADO"));
+    }
+
+    @Test
+    void noDescuentaNadaSiFaltaUnProducto() throws Exception {
+        crearInventario(1, 10, 3).andExpect(status().isCreated());
+        crearInventario(2, 1, 1).andExpect(status().isCreated());
+
+        descontar("clave-de-pruebas",
+                "{\"compraId\":8,\"items\":[{\"productoId\":1,\"cantidad\":4},{\"productoId\":2,\"cantidad\":2}]}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.productoId").value(2))
+                .andExpect(jsonPath("$.disponibles").value(1));
+
+        admin(get("/api/inventario/producto/1")).andExpect(jsonPath("$.cantidad").value(10));
+        admin(get("/api/inventario/producto/1/movimientos")).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void elDescuentoInternoExigeLaClaveCompartida() throws Exception {
+        String compra = "{\"compraId\":9,\"items\":[{\"productoId\":1,\"cantidad\":1}]}";
+
+        descontar("otra-clave", compra).andExpect(status().isUnauthorized());
+        admin(post("/interno/inventario/descuentos").contentType(MediaType.APPLICATION_JSON).content(compra))
+                .andExpect(status().isForbidden());
+    }
+
+    private ResultActions descontar(String clave, String cuerpo) throws Exception {
+        return mockMvc.perform(post("/interno/inventario/descuentos")
+                .header("X-Clave-Interna", clave)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo));
     }
 
     private ResultActions crearInventario(long productoId, int cantidad, int stockMinimo) throws Exception {
