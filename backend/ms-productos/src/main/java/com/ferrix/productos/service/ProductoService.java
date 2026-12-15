@@ -29,7 +29,8 @@ public class ProductoService {
         if (categoriaId != null) {
             obtenerCategoria(categoriaId);
         }
-        String filtro = termino == null || termino.isBlank() ? null : termino.trim();
+        // Nunca null: PostgreSQL no puede inferir el tipo de un parametro nulo dentro de lower()
+        String filtro = termino == null ? "" : termino.trim();
         List<Producto> productos = productoRepository.buscarPorCategoriaYTermino(categoriaId, filtro);
         return productos.stream().map(this::aRespuesta).toList();
     }

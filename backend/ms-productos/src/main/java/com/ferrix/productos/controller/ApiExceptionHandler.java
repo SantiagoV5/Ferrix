@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,6 +39,12 @@ public class ApiExceptionHandler {
                         (primero, ignorado) -> primero));
         return ResponseEntity.badRequest()
                 .body(Map.of("mensaje", "La solicitud contiene datos inválidos", "errores", errores));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> manejarParametroInvalido(MethodArgumentTypeMismatchException exception) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("mensaje", "El valor de '" + exception.getName() + "' no es válido"));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
