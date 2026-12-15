@@ -48,6 +48,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ferrix}?currentSchema=productos
       DB_USERNAME: ${POSTGRES_USER:-ferrix}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
       - "${PRODUCTS_PORT:-8082}:8082"
     depends_on:
@@ -65,8 +66,28 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PRODUCTS_SERVICE_URL: http://ms-productos:8082
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
     ports:
       - "${INVENTORY_PORT:-8083}:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ms-compras:
+    build:
+      context: ../backend/ms-compras
+    container_name: ferrix-ms-compras
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ferrix}?currentSchema=compras
+      DB_USERNAME: ${POSTGRES_USER:-ferrix}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PRODUCTS_SERVICE_URL: http://ms-productos:8082
+      INVENTORY_SERVICE_URL: http://ms-inventario:8083
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    ports:
+      - "${PURCHASES_PORT:-8084}:8084"
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,12 +101,24 @@ services:
       USERS_SERVICE_URL: http://ms-usuarios:8081
       PRODUCTS_SERVICE_URL: http://ms-productos:8082
       INVENTORY_SERVICE_URL: http://ms-inventario:8083
+      PURCHASES_SERVICE_URL: http://ms-compras:8084
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
       - ms-usuarios
       - ms-productos
       - ms-inventario
+      - ms-compras
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: ferrix-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      - api-gateway
 
 volumes:
   postgres_data:
