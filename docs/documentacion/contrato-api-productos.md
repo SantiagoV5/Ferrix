@@ -11,6 +11,10 @@ Este documento describe los endpoints de `ms-productos`. El API Gateway reenvía
 
 Las rutas que siguen son relativas a cualquiera de las direcciones base.
 
+## Seguridad
+
+Las consultas (`GET`) son públicas: el catálogo se ve sin iniciar sesión. Crear, actualizar y eliminar productos o categorías requiere `Authorization: Bearer <token>` de un `ADMIN`; sin token responde `401`, y con otro rol, `403`.
+
 ## Modelo de datos
 
 - **Categoria**: `id`, `nombre` (único, sin distinguir mayúsculas/minúsculas), `descripcion` y `activa`.
@@ -120,6 +124,8 @@ Los errores usan JSON con el campo `mensaje`. Las solicitudes con errores de val
 
 | Estado | Significado |
 |---|---|
-| `400 Bad Request` | JSON inválido o campos que no pasan validación |
+| `400 Bad Request` | JSON inválido, campos que no pasan validación o un identificador no numérico |
+| `401 Unauthorized` | Falta un token válido para modificar el catálogo |
+| `403 Forbidden` | El rol no es `ADMIN` |
 | `404 Not Found` | No existe el producto o la categoría solicitados |
 | `409 Conflict` | Referencia/nombre duplicados o categoría todavía asociada a productos |

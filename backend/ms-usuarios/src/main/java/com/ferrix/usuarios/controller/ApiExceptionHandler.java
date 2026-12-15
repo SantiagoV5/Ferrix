@@ -6,7 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,6 +38,19 @@ public class ApiExceptionHandler {
 
         return ResponseEntity.badRequest()
                 .body(Map.of("mensaje", "La solicitud contiene datos inválidos", "errores", errores));
+    }
+
+    // Mismo mensaje para clave incorrecta, correo inexistente o cuenta desactivada: no revela qué cuentas existen
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> manejarCredenciales(AuthenticationException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("mensaje", "Correo o contraseña incorrectos"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> manejarParametroInvalido(MethodArgumentTypeMismatchException exception) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("mensaje", "El valor de '" + exception.getName() + "' no es válido"));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 class ProductoApiTest {
 
     @Autowired
@@ -120,6 +123,29 @@ class ProductoApiTest {
                 .andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/categorias/{id}", categoriaId))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void elCatalogoEsPublicoPeroNoSePuedeModificarSinSesion() throws Exception {
+        mockMvc.perform(get("/api/productos")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/categorias")).andExpect(status().isOk());
+        mockMvc.perform(post("/api/categorias")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Pinturas\",\"activa\":true}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/productos/1")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "CLIENTE")
+    void unClienteNoPuedeModificarElCatalogo() throws Exception {
+        mockMvc.perform(delete("/api/productos/1")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unIdentificadorNoNumericoEsUnaSolicitudInvalida() throws Exception {
+        mockMvc.perform(get("/api/productos/abc")).andExpect(status().isBadRequest());
     }
 
     @Test

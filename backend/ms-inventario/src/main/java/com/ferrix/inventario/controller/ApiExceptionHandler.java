@@ -1,6 +1,7 @@
 package com.ferrix.inventario.controller;
 
 import com.ferrix.inventario.exception.ConflictoException;
+import com.ferrix.inventario.exception.DescuentoRechazadoException;
 import com.ferrix.inventario.exception.ServicioNoDisponibleException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -31,6 +32,14 @@ public class ApiExceptionHandler {
     @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
     public ResponseEntity<Map<String, Object>> manejarConflictoDeDatos(Exception exception) {
         return respuesta(HttpStatus.CONFLICT, "El registro cambio o ya existe; vuelva a intentarlo");
+    }
+
+    @ExceptionHandler(DescuentoRechazadoException.class)
+    public ResponseEntity<Map<String, Object>> manejarDescuentoRechazado(DescuentoRechazadoException exception) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(Map.of(
+                "mensaje", exception.getMessage(),
+                "productoId", exception.getProductoId(),
+                "disponibles", exception.getDisponibles()));
     }
 
     @ExceptionHandler(ServicioNoDisponibleException.class)

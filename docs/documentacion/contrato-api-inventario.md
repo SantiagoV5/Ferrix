@@ -11,10 +11,11 @@ Endpoints de `ms-inventario`. El API Gateway reenvía las mismas rutas sin cambi
 
 ## Seguridad
 
-Todas las rutas requieren `Authorization: Bearer <token>`, emitido por MS Usuarios. MS Inventario valida la firma con el mismo `JWT_SECRET`, sin consultar la base de datos de usuarios. Por eso, el token de un usuario desactivado sigue siendo válido hasta que expira.
+Todas las rutas, salvo la consulta de disponibilidad, requieren `Authorization: Bearer <token>`, emitido por MS Usuarios. MS Inventario valida la firma con el mismo `JWT_SECRET`, sin consultar la base de datos de usuarios. Por eso, el token de un usuario desactivado sigue siendo válido hasta que expira.
 
 | Operación | Rol |
 |---|---|
+| `GET /api/inventario/disponibilidad?productoIds=1,2,3` | Público |
 | `GET /api/inventario/producto/{productoId}` | `ADMIN` o `CLIENTE` |
 | Todas las demás | `ADMIN` |
 
@@ -31,6 +32,7 @@ Todas las rutas requieren `Authorization: Bearer <token>`, emitido por MS Usuari
 |---|---|---|
 | `GET /api/inventario` | Listar inventarios | `200` |
 | `GET /api/inventario/{id}` | Consultar por ID de inventario | `200` |
+| `GET /api/inventario/disponibilidad?productoIds=1,2,3` | Existencias de varios productos, para el catálogo: `[{ "productoId", "cantidad", "estado" }]`. Omite los que no tienen inventario | `200` |
 | `GET /api/inventario/producto/{productoId}` | Disponibilidad de un producto | `200` |
 | `GET /api/inventario/stock-bajo` | Cantidad mayor que 0 sin superar el mínimo | `200` |
 | `GET /api/inventario/agotados` | Cantidad en 0 | `200` |
@@ -104,7 +106,6 @@ Movimiento (`tipo`: `ENTRADA`, `SALIDA` o `AJUSTE`; en un ajuste, `cantidad` es 
 - En entradas y salidas la cantidad es mayor que 0; el motivo es obligatorio.
 - No se permiten salidas superiores a las existencias.
 - Una cantidad inicial mayor que 0 queda registrada como `ENTRADA`.
-- El control de versión (`@Version`) evita que dos operaciones simultáneas descuadren el stock.
 
 ## Errores
 
@@ -117,16 +118,25 @@ JSON con el campo `mensaje`; los errores de validación agregan `errores`.
 | `403` | El rol no autoriza la operación |
 | `404` | No existe el producto o el inventario |
 | `409` | Inventario duplicado, stock insuficiente, eliminación con existencias o cambio simultáneo |
+| `422` | Descuento por compra rechazado por stock insuficiente |
 | `503` | MS Productos no está disponible |
 
-## Pendiente: descuento de stock desde MS Ventas (propuesta, no implementada)
+## Descuento de existencias por compras
 
-Las salidas exigen `ADMIN`, así que MS Ventas no puede usarlas con el token de un `CLIENTE`. Propuesta para acordar con el responsable de MS Ventas:
+`POST /interno/inventario/descuentos`: solo para MS Compras. Está fuera de `/api/` para que el Gateway no lo publique, y exige el encabezado `X-Clave-Interna` con el valor de `INTERNAL_API_KEY`; sin él responde `401`, y con un JWT, `403`.
 
-1. Un endpoint interno que reciba todos los productos de una venta y los descuente en una sola transacción: se descuentan todos o ninguno.
-2. Protegido con una clave compartida entre servicios, definida en `.env`, y sin ruta en el Gateway.
-3. MS Ventas confirma la venta solo si el descuento responde con éxito.
-4. Enviar el identificador de la venta para no descontar dos veces si se reintenta la solicitud.
+```json
+{ "compraId": 42, "items": [ { "productoId": 1, "cantidad": 2 }, { "productoId": 6, "cantidad": 1 } ] }
+```
+
+- Descuenta todos los productos en una sola transacción, o ninguno. Responde `204`.
+- Si falta stock de algún producto responde `422` y no descuenta nada: `{ "mensaje": "...", "productoId": 1, "disponibles": 0 }`.
+- Es idempotente por `compraId`: si la compra ya se descontó, responde `204` sin volver a descontar. Por eso MS Compras puede reintentar sin riesgo.
+- Cada producto descontado queda en el historial como `SALIDA` con el motivo `Compra <id>`.
+
+## Concurrencia
+
+Las entradas, salidas, ajustes y descuentos bloquean la fila del inventario mientras la modifican. Las operaciones simultáneas sobre el mismo producto esperan su turno en lugar de fallar, y el stock nunca queda negativo. Los descuentos de una compra bloquean sus productos siempre en el mismo orden, para que dos compras con productos en común no se bloqueen entre sí.
 
 ## Pruebas
 

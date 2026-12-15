@@ -39,7 +39,8 @@ public class UsuarioRepository {
     @Transactional(readOnly = true)
     public Optional<Usuario> findByCorreo(String correo) {
         return entityManager.createQuery(
-                        "select usuario from Usuario usuario where usuario.correo = :correo", Usuario.class)
+                        "select usuario from Usuario usuario where lower(usuario.correo) = lower(:correo) order by usuario.id",
+                        Usuario.class)
                 .setParameter("correo", correo)
                 .setMaxResults(1)
                 .getResultList()
@@ -50,7 +51,7 @@ public class UsuarioRepository {
     @Transactional(readOnly = true)
     public boolean existsByCorreo(String correo) {
         Long cantidad = entityManager.createQuery(
-                        "select count(usuario) from Usuario usuario where usuario.correo = :correo", Long.class)
+                        "select count(usuario) from Usuario usuario where lower(usuario.correo) = lower(:correo)", Long.class)
                 .setParameter("correo", correo)
                 .getSingleResult();
 
@@ -65,5 +66,14 @@ public class UsuarioRepository {
                 .getSingleResult();
 
         return cantidad > 0;
+    }
+
+    @Transactional(readOnly = true)
+    public long contarActivosPorRol(NombreRol nombreRol) {
+        return entityManager.createQuery(
+                        "select count(usuario) from Usuario usuario"
+                                + " where usuario.activo = true and usuario.rol.nombre = :nombreRol", Long.class)
+                .setParameter("nombreRol", nombreRol)
+                .getSingleResult();
     }
 }

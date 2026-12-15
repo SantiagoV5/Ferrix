@@ -18,8 +18,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     @Query("""
             select p from Producto p
             where (:categoriaId is null or p.categoria.id = :categoriaId)
-              and (:termino is null
-                   or lower(p.nombre) like lower(concat('%', :termino, '%'))
+              and (lower(p.nombre) like lower(concat('%', :termino, '%'))
                    or lower(p.referencia) like lower(concat('%', :termino, '%')))
             order by p.id
             """)

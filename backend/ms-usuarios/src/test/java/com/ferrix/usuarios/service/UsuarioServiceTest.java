@@ -1,5 +1,6 @@
 package com.ferrix.usuarios.service;
 
+import com.ferrix.usuarios.dto.UsuarioActualizarRequest;
 import com.ferrix.usuarios.dto.UsuarioCrearRequest;
 import com.ferrix.usuarios.dto.UsuarioResponse;
 import com.ferrix.usuarios.entity.NombreRol;
@@ -58,5 +59,32 @@ class UsuarioServiceTest {
                 new UsuarioCrearRequest("Otra Ana", "ana.duplicada@ferrix.test", "otra-clave-123", NombreRol.ADMIN)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Ya existe un usuario con ese correo");
+    }
+
+    @Test
+    void updatesUserAndKeepsPasswordWhenItIsNotSent() {
+        Long id = usuarioService.crearUsuario(
+                new UsuarioCrearRequest("Ana", "ana.editar@ferrix.test", "clave-segura-123", NombreRol.CLIENTE)).getId();
+
+        UsuarioResponse editado = usuarioService.actualizarUsuario(id, new UsuarioActualizarRequest(
+                "Ana Maria", "Ana.Nueva@ferrix.test", null, NombreRol.ADMIN, true));
+
+        assertThat(editado.getNombre()).isEqualTo("Ana Maria");
+        assertThat(editado.getCorreo()).isEqualTo("ana.nueva@ferrix.test");
+        assertThat(editado.getRol()).isEqualTo(NombreRol.ADMIN);
+        assertThat(passwordEncoder.matches("clave-segura-123",
+                usuarioRepository.findById(id).orElseThrow().getContrasenaHash())).isTrue();
+    }
+
+    @Test
+    void keepsAtLeastOneActiveAdmin() {
+        Long id = usuarioService.crearUsuario(
+                new UsuarioCrearRequest("Unica", "unica@ferrix.test", "clave-segura-123", NombreRol.ADMIN)).getId();
+
+        assertThatThrownBy(() -> usuarioService.desactivarUsuario(id))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> usuarioService.actualizarUsuario(id, new UsuarioActualizarRequest(
+                "Unica", "unica@ferrix.test", null, NombreRol.CLIENTE, true)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

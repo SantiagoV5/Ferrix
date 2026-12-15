@@ -30,7 +30,7 @@ public class MovimientoService {
     }
 
     public MovimientoResponse registrarEntrada(Long productoId, MovimientoRequest request) {
-        Inventario inventario = obtener(productoId);
+        Inventario inventario = bloquear(productoId);
         long nuevaCantidad = (long) inventario.getCantidad() + request.cantidad();
         if (nuevaCantidad > Integer.MAX_VALUE) {
             throw new ConflictoException("La cantidad supera el maximo permitido");
@@ -40,7 +40,7 @@ public class MovimientoService {
     }
 
     public MovimientoResponse registrarSalida(Long productoId, MovimientoRequest request) {
-        Inventario inventario = obtener(productoId);
+        Inventario inventario = bloquear(productoId);
         if (request.cantidad() > inventario.getCantidad()) {
             throw new ConflictoException(
                     "Stock insuficiente: hay " + inventario.getCantidad() + " unidades disponibles");
@@ -50,7 +50,7 @@ public class MovimientoService {
     }
 
     public MovimientoResponse registrarAjuste(Long productoId, AjusteRequest request) {
-        return aplicar(obtener(productoId), TipoMovimiento.AJUSTE, request.cantidadReal(),
+        return aplicar(bloquear(productoId), TipoMovimiento.AJUSTE, request.cantidadReal(),
                 request.cantidadReal(), request.motivo());
     }
 
@@ -70,6 +70,12 @@ public class MovimientoService {
         MovimientoInventario movimiento = movimientoRepository.save(new MovimientoInventario(
                 inventario, tipo, cantidad, cantidadAnterior, nuevaCantidad, motivo.trim()));
         return aRespuesta(movimiento);
+    }
+
+    private Inventario bloquear(Long productoId) {
+        return inventarioRepository.bloquearPorProducto(productoId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No hay inventario para el producto con ID " + productoId));
     }
 
     private Inventario obtener(Long productoId) {

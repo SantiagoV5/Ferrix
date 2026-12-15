@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Component
 @Order(2)
 public class AdminBootstrap implements ApplicationRunner {
@@ -38,7 +40,7 @@ public class AdminBootstrap implements ApplicationRunner {
         this.passwordEncoder = passwordEncoder;
         this.enabled = enabled;
         this.nombre = nombre;
-        this.correo = correo;
+        this.correo = correo.trim().toLowerCase(Locale.ROOT);
         this.contrasena = contrasena;
     }
 

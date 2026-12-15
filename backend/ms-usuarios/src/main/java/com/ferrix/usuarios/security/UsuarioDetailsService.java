@@ -2,8 +2,6 @@ package com.ferrix.usuarios.security;
 
 import com.ferrix.usuarios.entity.Usuario;
 import com.ferrix.usuarios.repository.UsuarioRepository;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -20,14 +18,10 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String correo) throws UsernameNotFoundException {
+    public UsuarioAutenticado loadUserByUsername(String correo) throws UsernameNotFoundException {
         Usuario usuario = usuarioRepository.findByCorreo(correo)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales inválidas"));
 
-        return User.withUsername(usuario.getCorreo())
-                .password(usuario.getContrasenaHash())
-                .roles(usuario.getRol().getNombre().name())
-                .disabled(!usuario.isActivo())
-                .build();
+        return new UsuarioAutenticado(usuario);
     }
 }
