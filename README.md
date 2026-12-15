@@ -72,7 +72,7 @@ Se puede ejecutar varias veces: no duplica ni pisa datos existentes.
 
 ## Frontend
 
-La tienda permite buscar y filtrar productos, ver su ficha y sus existencias, armar un carrito, comprar e ir al historial de compras. Un `ADMIN` entra a un panel para administrar compras, productos, categorías, inventario y usuarios. El diseño está en [Figma](https://www.figma.com/design/YL469WBxp2CLEWkD9TxbUq) y hay capturas de cada pantalla en [docs/capturas](docs/capturas).
+La tienda permite buscar y filtrar productos, ver su ficha y sus existencias, armar un carrito, comprar e ir al historial de compras. Un `ADMIN` entra a un panel para administrar compras, productos, categorías, inventario y usuarios. El diseño está en [Figma](https://www.figma.com/design/YL469WBxp2CLEWkD9TxbUq) y cada pantalla está documentada, con capturas, en [docs/documentacion/pantallas.md](docs/documentacion/pantallas.md).
 
 Para desarrollarlo con recarga en vivo, con el resto del sistema en Docker:
 
