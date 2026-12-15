@@ -9,6 +9,13 @@ import { formatoPesos, mensajeDe, unidades } from "../lib/formato";
 import { useDatos } from "../lib/useDatos";
 import { consultarStock } from "./Catalogo";
 
+function problemaDeLinea(activo: boolean, cantidad: number, maximo: number) {
+  if (!activo) return "Ya no está a la venta.";
+  if (maximo === 0) return "No quedan existencias.";
+  if (cantidad > maximo) return `Solo hay ${unidades(maximo)}.`;
+  return null;
+}
+
 export default function Carrito() {
   const { sesion } = useSesion();
   const { cantidades, cambiar, vaciar } = useCarrito();
@@ -48,12 +55,16 @@ export default function Carrito() {
       const compra = await api.comprar(ids.map((productoId) => ({ productoId, cantidad: cantidades[productoId]! })));
       navegar(`/mis-compras/${compra.id}`, { state: { nueva: true } });
       vaciar();
-    } catch (fallo) {
-      setError(mensajeDe(fallo));
+    } catch (error_) {
+      setError(mensajeDe(error_));
       setComprando(false);
       void consulta.recargar();
     }
   }
+
+  let textoComprar = "Ingresar y comprar";
+  if (comprando) textoComprar = "Comprando…";
+  else if (sesion) textoComprar = "Comprar";
 
   return (
     <>
@@ -64,13 +75,7 @@ export default function Carrito() {
             const producto = productos.get(id);
             const cantidad = cantidades[id]!;
             const maximo = stock ? (stock.get(id)?.cantidad ?? 0) : MAXIMO_POR_PRODUCTO;
-            const problema = !producto?.activo
-              ? "Ya no está a la venta."
-              : maximo === 0
-                ? "No quedan existencias."
-                : cantidad > maximo
-                  ? `Solo hay ${unidades(maximo)}.`
-                  : null;
+            const problema = problemaDeLinea(producto?.activo ?? false, cantidad, maximo);
             return { id, producto, cantidad, maximo, problema };
           });
           const total = lineas.reduce(
@@ -124,7 +129,7 @@ export default function Carrito() {
                 </p>
                 <EtiquetaPrecio valor={total} grande />
                 <Boton className="w-full" disabled={comprando || hayProblemas} onClick={comprar}>
-                  {comprando ? "Comprando…" : sesion ? "Comprar" : "Ingresar y comprar"}
+                  {textoComprar}
                 </Boton>
                 {error ? (
                   <Aviso>{error}</Aviso>

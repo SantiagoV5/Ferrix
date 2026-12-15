@@ -27,6 +27,12 @@ const OPERACIONES: [Operacion, string][] = [
   ["historial", "Historial"],
 ];
 
+function valorInicial(operacion: Operacion, fila: TipoInventario) {
+  if (operacion === "minimo") return fila.stockMinimo;
+  if (operacion === "ajuste") return fila.cantidad;
+  return undefined;
+}
+
 const FILTROS: [EstadoStock | "", string][] = [
   ["", "Todos"],
   ["STOCK_BAJO", "Stock bajo"],
@@ -94,7 +100,7 @@ export default function Inventario() {
           const filas = inventarios.filter((fila) => !filtro || fila.estado === filtro);
           return (
             <>
-              <div role="group" aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
+              <fieldset aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
                 {FILTROS.map(([valor, nombre]) => (
                   <button
                     key={valor}
@@ -106,7 +112,7 @@ export default function Inventario() {
                     {nombre} ({valor ? inventarios.filter((fila) => fila.estado === valor).length : inventarios.length})
                   </button>
                 ))}
-              </div>
+              </fieldset>
               {filas.length === 0 ? (
                 <Vacio titulo={filtro ? "Ningún producto en este estado" : "Todavía no hay existencias registradas"}>
                   {!filtro && <p>Registra un producto para que los clientes puedan comprarlo.</p>}
@@ -159,13 +165,7 @@ export default function Inventario() {
                   step={1}
                   min={formulario.minimo}
                   max={abierto.operacion === "salida" ? abierto.fila.cantidad : 2147483647}
-                  defaultValue={
-                    abierto.operacion === "minimo"
-                      ? abierto.fila.stockMinimo
-                      : abierto.operacion === "ajuste"
-                        ? abierto.fila.cantidad
-                        : undefined
-                  }
+                  defaultValue={valorInicial(abierto.operacion, abierto.fila)}
                   required
                   error={errores.cantidad ?? errores.cantidadReal ?? errores.stockMinimo}
                 />
@@ -233,7 +233,7 @@ function cambioDe(movimiento: Movimiento) {
   return diferencia > 0 ? `+${diferencia}` : String(diferencia).replace("-", "−");
 }
 
-function Historial({ productoId }: { productoId: number }) {
+function Historial({ productoId }: Readonly<{ productoId: number }>) {
   const consulta = useDatos(() => api.movimientos(productoId), [productoId]);
   return (
     <Consulta consulta={consulta}>

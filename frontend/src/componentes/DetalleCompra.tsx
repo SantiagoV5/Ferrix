@@ -2,7 +2,7 @@ import { formatoFecha, formatoPesos } from "../lib/formato";
 import type { Compra } from "../lib/tipos";
 import { Aviso, Estado, EtiquetaPrecio } from "./ui";
 
-export default function DetalleCompra({ compra }: { compra: Compra }) {
+export default function DetalleCompra({ compra }: Readonly<{ compra: Compra }>) {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">

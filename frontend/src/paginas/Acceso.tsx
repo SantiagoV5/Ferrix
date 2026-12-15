@@ -1,5 +1,5 @@
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { Aviso, Campo, EtiquetaPrecio, Formulario, ImagenProducto, texto } from "../componentes/ui";
+import { Aviso, Campo, EtiquetaPrecio, Formulario, ImagenProducto, texto, valor } from "../componentes/ui";
 import { useSesion } from "../contexto/sesion";
 import { api } from "../lib/api";
 
@@ -9,7 +9,7 @@ const ESTANTE = [
   ["flexometro", 21900],
 ] as const;
 
-export default function Acceso({ modo }: { modo: "ingresar" | "registro" }) {
+export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro" }>) {
   const { sesion, expirada, ingresar } = useSesion();
   const navegar = useNavigate();
   const { state } = useLocation();
@@ -20,7 +20,7 @@ export default function Acceso({ modo }: { modo: "ingresar" | "registro" }) {
 
   async function enviar(datos: FormData) {
     const correo = texto(datos, "correo");
-    const contrasena = String(datos.get("contrasena"));
+    const contrasena = valor(datos, "contrasena");
     if (esRegistro) await api.registrar({ nombre: texto(datos, "nombre"), correo, contrasena });
     const nueva = await ingresar(correo, contrasena);
     navegar(desde ?? (nueva.rol === "ADMIN" ? "/admin" : "/"), { replace: true });

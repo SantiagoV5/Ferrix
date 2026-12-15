@@ -16,9 +16,9 @@ export function useDatos<T>(cargar: () => Promise<T>, dependencias: DependencyLi
       if (actual !== solicitud.current) return;
       setDatos(resultado);
       setError(null);
-    } catch (fallo) {
+    } catch (error_) {
       if (actual !== solicitud.current) return;
-      setError(mensajeDe(fallo));
+      setError(mensajeDe(error_));
     }
     setCargando(false);
   }, dependencias);

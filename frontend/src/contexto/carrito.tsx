@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const MAXIMO_POR_PRODUCTO = 1000;
 
@@ -27,33 +27,35 @@ function leerCarrito(): Record<number, number> {
   }
 }
 
-export function ProveedorCarrito({ children }: { children: ReactNode }) {
+export function ProveedorCarrito({ children }: Readonly<{ children: ReactNode }>) {
   const [cantidades, setCantidades] = useState(leerCarrito);
 
   useEffect(() => {
     localStorage.setItem(CLAVE, JSON.stringify(cantidades));
   }, [cantidades]);
 
-  const actualizar = (productoId: number, calcular: (actual: number) => number) =>
-    setCantidades((actuales) => {
-      const { [productoId]: actual = 0, ...resto } = actuales;
-      const nueva = Math.min(calcular(actual), MAXIMO_POR_PRODUCTO);
-      return nueva > 0 ? { ...resto, [productoId]: nueva } : resto;
-    });
-
-  return (
-    <Contexto
-      value={{
-        cantidades,
-        unidades: Object.values(cantidades).reduce((suma, cantidad) => suma + cantidad, 0),
-        agregar: (productoId, cantidad = 1) => actualizar(productoId, (actual) => actual + cantidad),
-        cambiar: (productoId, cantidad) => actualizar(productoId, () => cantidad),
-        vaciar: () => setCantidades({}),
-      }}
-    >
-      {children}
-    </Contexto>
+  const actualizar = useCallback(
+    (productoId: number, calcular: (actual: number) => number) =>
+      setCantidades((actuales) => {
+        const { [productoId]: actual = 0, ...resto } = actuales;
+        const nueva = Math.min(calcular(actual), MAXIMO_POR_PRODUCTO);
+        return nueva > 0 ? { ...resto, [productoId]: nueva } : resto;
+      }),
+    [],
   );
+
+  const valor = useMemo<ContextoCarrito>(
+    () => ({
+      cantidades,
+      unidades: Object.values(cantidades).reduce((suma, cantidad) => suma + cantidad, 0),
+      agregar: (productoId, cantidad = 1) => actualizar(productoId, (actual) => actual + cantidad),
+      cambiar: (productoId, cantidad) => actualizar(productoId, () => cantidad),
+      vaciar: () => setCantidades({}),
+    }),
+    [cantidades, actualizar],
+  );
+
+  return <Contexto value={valor}>{children}</Contexto>;
 }
 
 export function useCarrito() {

@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from "react-router";
 import { useCarrito } from "../contexto/carrito";
 import { useSesion } from "../contexto/sesion";
+import { texto } from "./ui";
 
 const enlace = "py-2 font-semibold text-white underline-offset-8 hover:underline aria-[current=page]:underline";
 
@@ -14,7 +15,7 @@ export default function Tienda() {
 
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const termino = String(new FormData(evento.currentTarget).get("q")).trim();
+    const termino = texto(new FormData(evento.currentTarget), "q");
     navegar(termino ? `/?q=${encodeURIComponent(termino)}` : "/");
   }
 

@@ -17,7 +17,7 @@ const AdminInventario = lazy(() => import("./paginas/admin/Inventario"));
 const AdminProductos = lazy(() => import("./paginas/admin/Productos"));
 const AdminUsuarios = lazy(() => import("./paginas/admin/Usuarios"));
 
-function Solo({ rol }: { rol: Rol }) {
+function Solo({ rol }: Readonly<{ rol: Rol }>) {
   const { sesion } = useSesion();
   const { pathname } = useLocation();
   if (!sesion) return <Navigate to="/ingresar" state={{ desde: pathname }} replace />;

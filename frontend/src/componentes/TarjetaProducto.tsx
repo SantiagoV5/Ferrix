@@ -10,14 +10,21 @@ export function existencias(stock: Disponibilidad | undefined) {
   return "Disponible";
 }
 
+function textoAgregar(disponible: number, enCarrito: number) {
+  if (disponible === 0) return "Sin existencias";
+  if (enCarrito >= disponible) return "Ya tienes todas";
+  if (enCarrito > 0) return `Agregar otro (llevas ${enCarrito})`;
+  return "Agregar";
+}
+
 /** `stock` es null cuando no se pudo consultar: se puede agregar y la compra valida las existencias. */
 export default function TarjetaProducto({
   producto,
   stock,
-}: {
+}: Readonly<{
   producto: Producto;
   stock: Disponibilidad | undefined | null;
-}) {
+}>) {
   const { sesion } = useSesion();
   const { agregar, cantidades } = useCarrito();
   const enCarrito = cantidades[producto.id] ?? 0;
@@ -45,13 +52,7 @@ export default function TarjetaProducto({
             onClick={() => agregar(producto.id)}
             aria-label={disponible === 0 ? undefined : `Agregar ${producto.nombre} al carrito`}
           >
-            {disponible === 0
-              ? "Sin existencias"
-              : enCarrito >= disponible
-                ? "Ya tienes todas"
-                : enCarrito > 0
-                  ? `Agregar otro (llevas ${enCarrito})`
-                  : "Agregar"}
+            {textoAgregar(disponible, enCarrito)}
           </Boton>
         )}
       </div>

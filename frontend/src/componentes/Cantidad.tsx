@@ -5,15 +5,15 @@ export default function Cantidad({
   maximo,
   alCambiar,
   nombre,
-}: {
+}: Readonly<{
   valor: number;
   maximo: number;
   alCambiar: (valor: number) => void;
   nombre?: string;
-}) {
+}>) {
   const de = nombre ? ` de ${nombre}` : "";
   return (
-    <div role="group" aria-label={`Cantidad${de}`} className="flex w-fit items-center rounded-md bg-acero-claro">
+    <fieldset aria-label={`Cantidad${de}`} className="flex w-fit items-center rounded-md bg-acero-claro">
       <button
         type="button"
         className={`${boton} rounded-l-md`}
@@ -35,6 +35,6 @@ export default function Cantidad({
       >
         +
       </button>
-    </div>
+    </fieldset>
   );
 }

@@ -1,7 +1,8 @@
 FROM node:22-alpine AS build
 WORKDIR /workspace
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts: ninguna dependencia necesita scripts de instalación y así no se ejecuta código de terceros
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 

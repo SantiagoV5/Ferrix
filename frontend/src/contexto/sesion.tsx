@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { api, configurarSesion } from "../lib/api";
 import type { Rol } from "../lib/tipos";
 
@@ -24,8 +24,8 @@ const Contexto = createContext<ContextoSesion | null>(null);
 function leerToken(token: string | null): Sesion | null {
   if (!token) return null;
   try {
-    const base64 = token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Uint8Array.from(atob(base64), (caracter) => caracter.charCodeAt(0));
+    const base64 = token.split(".")[1]!.replaceAll("-", "+").replaceAll("_", "/");
+    const bytes = Uint8Array.from(atob(base64), (caracter) => caracter.codePointAt(0) ?? 0);
     const datos = JSON.parse(new TextDecoder().decode(bytes));
     if (datos.exp * 1000 <= Date.now()) return null;
     return {
@@ -40,20 +40,20 @@ function leerToken(token: string | null): Sesion | null {
   }
 }
 
-export function ProveedorSesion({ children }: { children: ReactNode }) {
+export function ProveedorSesion({ children }: Readonly<{ children: ReactNode }>) {
   const [sesion, setSesion] = useState(() => leerToken(sessionStorage.getItem(CLAVE)));
   const [expirada, setExpirada] = useState(false);
 
-  function cerrar(porExpiracion: boolean) {
+  const cerrar = useCallback((porExpiracion: boolean) => {
     sessionStorage.removeItem(CLAVE);
     setSesion(null);
     setExpirada(porExpiracion);
-  }
+  }, []);
 
   // Durante el render y no en un efecto: los efectos de las páginas piden datos antes que los de este proveedor
   configurarSesion(sesion?.token ?? null, () => cerrar(true));
 
-  async function ingresar(correo: string, contrasena: string) {
+  const ingresar = useCallback(async (correo: string, contrasena: string) => {
     const { token } = await api.ingresar(correo, contrasena);
     const nueva = leerToken(token);
     if (!nueva) throw new Error("No se pudo iniciar la sesión. Revisa la hora de tu dispositivo.");
@@ -61,11 +61,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setExpirada(false);
     setSesion(nueva);
     return nueva;
-  }
+  }, []);
 
-  return (
-    <Contexto value={{ sesion, expirada, ingresar, salir: () => cerrar(false) }}>{children}</Contexto>
+  const valor = useMemo(
+    () => ({ sesion, expirada, ingresar, salir: () => cerrar(false) }),
+    [sesion, expirada, ingresar, cerrar],
   );
+
+  return <Contexto value={valor}>{children}</Contexto>;
 }
 
 export function useSesion() {

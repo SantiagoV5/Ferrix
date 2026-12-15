@@ -11,6 +11,7 @@ import {
   Modal,
   Seleccion,
   texto,
+  valor,
 } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import type { Rol, Usuario } from "../../lib/tipos";
@@ -29,7 +30,7 @@ export default function Usuarios() {
       correo: texto(datos, "correo"),
       rol: datos.get("rol") as Rol,
     };
-    const contrasena = String(datos.get("contrasena"));
+    const contrasena = valor(datos, "contrasena");
     if (usuario) {
       await api.editarUsuario(usuario.id, {
         ...comunes,

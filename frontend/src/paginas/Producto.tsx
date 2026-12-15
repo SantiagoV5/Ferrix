@@ -16,7 +16,7 @@ export default function Producto() {
   const consulta = useDatos(async () => {
     const producto = await api.producto(id);
     const stock = await consultarStock([producto.id]);
-    return { producto, stock: stock && stock.get(producto.id) };
+    return { producto, stock: stock === null ? null : stock.get(producto.id) };
   }, [id]);
 
   return (
@@ -26,7 +26,7 @@ export default function Producto() {
   );
 }
 
-function Ficha({ producto, stock }: { producto: TipoProducto; stock: Disponibilidad | undefined | null }) {
+function Ficha({ producto, stock }: Readonly<{ producto: TipoProducto; stock: Disponibilidad | undefined | null }>) {
   const { sesion } = useSesion();
   const { agregar, cantidades } = useCarrito();
   const [cantidad, setCantidad] = useState(1);
@@ -76,12 +76,12 @@ function Ficha({ producto, stock }: { producto: TipoProducto; stock: Disponibili
                 <Boton disabled>{enCarrito > 0 ? "Ya tienes todas" : "Sin existencias"}</Boton>
               )}
               {enCarrito > 0 && (
-                <p role="status">
+                <output className="block">
                   Llevas {unidades(enCarrito)}.{" "}
                   <Link to="/carrito" className="font-semibold text-verde underline underline-offset-4">
                     Ver carrito
                   </Link>
-                </p>
+                </output>
               )}
             </>
           )

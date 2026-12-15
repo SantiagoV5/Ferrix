@@ -24,11 +24,11 @@ export function Boton({
   tipo,
   className = "",
   ...props
-}: ComponentProps<"button"> & { tipo?: keyof typeof BOTONES }) {
+}: Readonly<ComponentProps<"button"> & { tipo?: keyof typeof BOTONES }>) {
   return <button type="button" className={`${claseBoton(tipo)} ${className}`} {...props} />;
 }
 
-export function Accion({ peligro, className = "", ...props }: ComponentProps<"button"> & { peligro?: boolean }) {
+export function Accion({ peligro, className = "", ...props }: Readonly<ComponentProps<"button"> & { peligro?: boolean }>) {
   return (
     <button
       type="button"
@@ -47,7 +47,7 @@ interface PropsCampo {
   error?: string;
 }
 
-function Envoltura({ etiqueta, ayuda, error, id, children }: PropsCampo & { id: string; children: ReactNode }) {
+function Envoltura({ etiqueta, ayuda, error, id, children }: Readonly<PropsCampo & { id: string; children: ReactNode }>) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -69,7 +69,7 @@ const describir = (id: string, { ayuda, error }: PropsCampo) => ({
   "aria-describedby": error || ayuda ? `${id}-nota` : undefined,
 });
 
-export function Campo({ etiqueta, ayuda, error, ...props }: PropsCampo & ComponentProps<"input">) {
+export function Campo({ etiqueta, ayuda, error, ...props }: Readonly<PropsCampo & ComponentProps<"input">>) {
   const id = useId();
   return (
     <Envoltura {...{ etiqueta, ayuda, error, id }}>
@@ -78,7 +78,7 @@ export function Campo({ etiqueta, ayuda, error, ...props }: PropsCampo & Compone
   );
 }
 
-export function AreaTexto({ etiqueta, ayuda, error, ...props }: PropsCampo & ComponentProps<"textarea">) {
+export function AreaTexto({ etiqueta, ayuda, error, ...props }: Readonly<PropsCampo & ComponentProps<"textarea">>) {
   const id = useId();
   return (
     <Envoltura {...{ etiqueta, ayuda, error, id }}>
@@ -87,7 +87,7 @@ export function AreaTexto({ etiqueta, ayuda, error, ...props }: PropsCampo & Com
   );
 }
 
-export function Seleccion({ etiqueta, ayuda, error, ...props }: PropsCampo & ComponentProps<"select">) {
+export function Seleccion({ etiqueta, ayuda, error, ...props }: Readonly<PropsCampo & ComponentProps<"select">>) {
   const id = useId();
   return (
     <Envoltura {...{ etiqueta, ayuda, error, id }}>
@@ -96,7 +96,7 @@ export function Seleccion({ etiqueta, ayuda, error, ...props }: PropsCampo & Com
   );
 }
 
-export function Casilla({ etiqueta, ...props }: { etiqueta: string } & ComponentProps<"input">) {
+export function Casilla({ etiqueta, ...props }: Readonly<{ etiqueta: string } & ComponentProps<"input">>) {
   return (
     <label className="flex min-h-11 items-center gap-3 font-semibold">
       <input type="checkbox" className="size-5 accent-verde" {...props} />
@@ -105,7 +105,7 @@ export function Casilla({ etiqueta, ...props }: { etiqueta: string } & Component
   );
 }
 
-export function EtiquetaPrecio({ valor, grande }: { valor: number; grande?: boolean }) {
+export function EtiquetaPrecio({ valor, grande }: Readonly<{ valor: number; grande?: boolean }>) {
   return (
     <span
       className={`inline-block rounded-[3px] bg-etiqueta px-3 py-1.5 font-titulo leading-7 font-bold whitespace-nowrap tabular-nums ${grande ? "text-4xl leading-10" : "text-[1.75rem]"}`}
@@ -131,7 +131,7 @@ const ESTADOS: Record<EstadoCompra | EstadoStock, [string, keyof typeof TONOS]> 
   AGOTADO: ["Agotado", "mal"],
 };
 
-export function Marca({ tono, children }: { tono: keyof typeof TONOS; children: ReactNode }) {
+export function Marca({ tono, children }: Readonly<{ tono: keyof typeof TONOS; children: ReactNode }>) {
   return (
     <span className={`inline-block rounded px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap ${TONOS[tono]}`}>
       {children}
@@ -139,20 +139,25 @@ export function Marca({ tono, children }: { tono: keyof typeof TONOS; children: 
   );
 }
 
-export function Estado({ valor }: { valor: EstadoCompra | EstadoStock }) {
+export function Estado({ valor }: Readonly<{ valor: EstadoCompra | EstadoStock }>) {
   const [texto, tono] = ESTADOS[valor];
   return <Marca tono={tono}>{texto}</Marca>;
 }
 
-export function Aviso({ tono = "mal", children }: { tono?: "bien" | "mal" | "atencion"; children: ReactNode }) {
-  return (
-    <div role={tono === "mal" ? "alert" : "status"} className={`rounded-md px-4 py-3 font-semibold ${TONOS[tono]}`}>
-      {children}
-    </div>
-  );
+export function Aviso({ tono = "mal", children }: Readonly<{ tono?: "bien" | "mal" | "atencion"; children: ReactNode }>) {
+  const clase = `block rounded-md px-4 py-3 font-semibold ${TONOS[tono]}`;
+  // <output> ya se anuncia como estado; los errores usan alert para interrumpir
+  if (tono === "mal") {
+    return (
+      <div role="alert" className={clase}>
+        {children}
+      </div>
+    );
+  }
+  return <output className={clase}>{children}</output>;
 }
 
-export function Vacio({ titulo, children }: { titulo: string; children?: ReactNode }) {
+export function Vacio({ titulo, children }: Readonly<{ titulo: string; children?: ReactNode }>) {
   return (
     <div className="grid justify-items-start gap-3 bg-white p-8">
       <h2>{titulo}</h2>
@@ -165,10 +170,10 @@ export function Vacio({ titulo, children }: { titulo: string; children?: ReactNo
 export function Consulta<T>({
   consulta: { datos, error, recargar },
   children,
-}: {
+}: Readonly<{
   consulta: { datos: T | null; error: string | null; recargar: () => void };
   children: (datos: T) => ReactNode;
-}) {
+}>) {
   if (error) {
     return (
       <div className="grid justify-items-start gap-4">
@@ -181,15 +186,13 @@ export function Consulta<T>({
   }
   if (datos === null) {
     return (
-      <p role="status" className="py-8 text-tinta-suave">
-        Cargando…
-      </p>
+      <output className="block py-8 text-tinta-suave">Cargando…</output>
     );
   }
   return children(datos);
 }
 
-export function Modal({ titulo, alCerrar, children }: { titulo: string; alCerrar: () => void; children: ReactNode }) {
+export function Modal({ titulo, alCerrar, children }: Readonly<{ titulo: string; alCerrar: () => void; children: ReactNode }>) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -224,12 +227,12 @@ export function Formulario({
   boton,
   peligro,
   children,
-}: {
+}: Readonly<{
   alEnviar: (datos: FormData) => Promise<void>;
   boton: string;
   peligro?: boolean;
   children?: ReactNode | ((errores: Record<string, string>) => ReactNode);
-}) {
+}>) {
   const [error, setError] = useState<unknown>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -240,16 +243,17 @@ export function Formulario({
     setError(null);
     try {
       await alEnviar(datos);
-    } catch (fallo) {
-      setError(fallo);
+    } catch (error_) {
+      setError(error_);
     } finally {
       setEnviando(false);
     }
   }
 
+  const errores = error instanceof ErrorApi ? error.campos : {};
   return (
     <form onSubmit={enviar} className="grid gap-4">
-      {typeof children === "function" ? children(error instanceof ErrorApi ? error.campos : {}) : children}
+      {typeof children === "function" ? children(errores) : children}
       {error !== null && <Aviso>{mensajeDe(error)}</Aviso>}
       <Boton type="submit" tipo={peligro ? "peligro" : "principal"} disabled={enviando}>
         {enviando ? "Un momento…" : boton}
@@ -258,9 +262,15 @@ export function Formulario({
   );
 }
 
-export const texto = (datos: FormData, nombre: string) => String(datos.get(nombre) ?? "").trim();
+/** Valor de un campo de texto tal cual (sirve para contraseñas, que no se recortan). */
+export function valor(datos: FormData, nombre: string) {
+  const campo = datos.get(nombre);
+  return typeof campo === "string" ? campo : "";
+}
 
-export function ImagenProducto({ url, className = "" }: { url: string | null; className?: string }) {
+export const texto = (datos: FormData, nombre: string) => valor(datos, nombre).trim();
+
+export function ImagenProducto({ url, className = "" }: Readonly<{ url: string | null; className?: string }>) {
   return (
     <img
       key={url}

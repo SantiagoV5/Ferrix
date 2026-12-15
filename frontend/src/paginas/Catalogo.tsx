@@ -70,7 +70,7 @@ export default function Catalogo() {
               className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
               {productos.map((producto) => (
-                <TarjetaProducto key={producto.id} producto={producto} stock={stock && stock.get(producto.id)} />
+                <TarjetaProducto key={producto.id} producto={producto} stock={stock === null ? null : stock.get(producto.id)} />
               ))}
             </ul>
           )

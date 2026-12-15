@@ -51,7 +51,7 @@ export default function Admin() {
   );
 }
 
-export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
+export function Encabezado({ titulo, children }: Readonly<{ titulo: string; children?: ReactNode }>) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <h1>{titulo}</h1>
@@ -60,7 +60,7 @@ export function Encabezado({ titulo, children }: { titulo: string; children?: Re
   );
 }
 
-export function Tabla({ columnas, children }: { columnas: string[]; children: ReactNode }) {
+export function Tabla({ columnas, children }: Readonly<{ columnas: string[]; children: ReactNode }>) {
   return (
     <div className="overflow-x-auto bg-white">
       <table className="w-full text-left [&_td]:px-5 [&_td]:py-2.5 [&_tr+tr]:border-t [&_tr+tr]:border-acero-claro">
