@@ -104,7 +104,7 @@ class UsuarioControllerTest {
                                   "nombre": "Luis",
                                   "correo": "luis.controller@ferrix.test",
                                   "contrasena": "clave-segura-123",
-                                  "rol": "ADMIN"
+                                  "rol": "CLIENTE"
                                 }
                                 """))
                 .andExpect(status().isCreated());

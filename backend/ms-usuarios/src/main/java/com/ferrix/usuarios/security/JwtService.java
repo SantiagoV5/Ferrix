@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -25,10 +24,12 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String crearToken(UserDetails usuario) {
+    public String crearToken(UsuarioAutenticado usuario) {
         Instant ahora = Instant.now();
         return Jwts.builder()
                 .subject(usuario.getUsername())
+                .claim("id", usuario.getId())
+                .claim("nombre", usuario.getNombre())
                 .claim("roles", usuario.getAuthorities().stream()
                         .map(authority -> authority.getAuthority())
                         .toList())

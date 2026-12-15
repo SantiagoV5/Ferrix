@@ -1,5 +1,6 @@
 package com.ferrix.usuarios.controller;
 
+import com.ferrix.usuarios.dto.UsuarioActualizarRequest;
 import com.ferrix.usuarios.dto.UsuarioCrearRequest;
 import com.ferrix.usuarios.dto.UsuarioResponse;
 import com.ferrix.usuarios.service.UsuarioService;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,6 +48,12 @@ public class UsuarioController {
     @GetMapping("/{id}")
     public UsuarioResponse buscarPorId(@PathVariable Long id) {
         return usuarioService.buscarPorId(id);
+    }
+
+    @PutMapping("/{id}")
+    public UsuarioResponse actualizarUsuario(
+            @PathVariable Long id, @Valid @RequestBody UsuarioActualizarRequest request) {
+        return usuarioService.actualizarUsuario(id, request);
     }
 
     @PatchMapping("/{id}/desactivar")
