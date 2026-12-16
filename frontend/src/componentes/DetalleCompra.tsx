@@ -10,9 +10,7 @@ export default function DetalleCompra({ compra }: Readonly<{ compra: Compra }>) 
         <span className="text-tinta-suave">{formatoFecha(compra.creadaEn)}</span>
       </div>
       {compra.estado === "PENDIENTE" && (
-        <Aviso tono="atencion">
-          Estamos confirmando las existencias. El estado se actualiza solo en unos minutos.
-        </Aviso>
+        <Aviso tono="atencion">Estamos confirmando las existencias. El estado se actualiza solo en unos minutos.</Aviso>
       )}
       {compra.motivoRechazo && <Aviso>{compra.motivoRechazo}</Aviso>}
       <ul>
@@ -27,12 +25,12 @@ export default function DetalleCompra({ compra }: Readonly<{ compra: Compra }>) 
                 {detalle.cantidad} × {formatoPesos(detalle.precioUnitario)}, ref. {detalle.referencia}
               </p>
             </div>
-            <span className="font-semibold tabular-nums">{formatoPesos(detalle.subtotal)}</span>
+            <strong className="tabular-nums">{formatoPesos(detalle.subtotal)}</strong>
           </li>
         ))}
       </ul>
-      <div className="-mx-6 flex items-center justify-between bg-acero px-6 py-2">
-        <span className="font-semibold">Total</span>
+      <div className="flex items-center justify-between border-t border-acero pt-4">
+        <span className="font-bold">Total</span>
         <EtiquetaPrecio valor={compra.total} />
       </div>
     </div>

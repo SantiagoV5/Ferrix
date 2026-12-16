@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import Cantidad from "../componentes/Cantidad";
-import { Accion, Aviso, Boton, claseBoton, Consulta, EtiquetaPrecio, ImagenProducto, Vacio } from "../componentes/ui";
+import {
+  Aviso,
+  Boton,
+  claseBoton,
+  Consulta,
+  EtiquetaPrecio,
+  Icono,
+  ImagenProducto,
+  Titular,
+  Vacio,
+} from "../componentes/ui";
 import { MAXIMO_POR_PRODUCTO, useCarrito } from "../contexto/carrito";
 import { useSesion } from "../contexto/sesion";
 import { api } from "../lib/api";
@@ -33,11 +43,15 @@ export default function Carrito() {
   if (ids.length === 0) {
     return (
       <>
-        <h1 className="mb-6">Tu carrito</h1>
-        <Vacio titulo="Aún no has agregado nada">
-          <p>Elige lo que necesitas y vuelve aquí para comprar.</p>
+        <div className="mb-6">
+          <Titular antetitulo="Tu selección" titulo="Carrito de compras">
+            <p>Todavía no has agregado productos.</p>
+          </Titular>
+        </div>
+        <Vacio titulo="Tu carrito está vacío" icono="carrito">
+          <p>Encuentra herramientas y materiales para tu próximo proyecto.</p>
           <Link to="/" className={claseBoton()}>
-            Ver productos
+            Explorar catálogo <Icono nombre="flecha" tamano={17} />
           </Link>
         </Vacio>
       </>
@@ -68,7 +82,14 @@ export default function Carrito() {
 
   return (
     <>
-      <h1 className="mb-6">Tu carrito</h1>
+      <div className="mb-6">
+        <Titular antetitulo="Tu selección" titulo="Carrito de compras">
+          <p>
+            {unidades(Object.values(cantidades).reduce((suma, cantidad) => suma + cantidad, 0))} ·{" "}
+            {ids.length === 1 ? "1 producto" : `${ids.length} productos`}
+          </p>
+        </Titular>
+      </div>
       <Consulta consulta={consulta}>
         {({ productos, stock }) => {
           const lineas = ids.map((id) => {
@@ -85,18 +106,30 @@ export default function Carrito() {
           const hayProblemas = lineas.some(({ problema }) => problema);
 
           return (
-            <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem] lg:gap-8">
-              <ul className="bg-white px-4 py-2 md:px-6">
+            <div className="grid items-start gap-5 lg:grid-cols-[1fr_330px]">
+              <ul
+                aria-label="Productos del carrito"
+                className="divide-y divide-acero overflow-hidden rounded-lg border border-acero bg-white"
+              >
                 {lineas.map(({ id, producto, cantidad, maximo, problema }) => (
-                  <li
-                    key={id}
-                    className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-acero py-4 first:border-t-0"
-                  >
-                    <ImagenProducto url={producto?.imagenUrl ?? null} className="size-18" />
+                  <li key={id} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-3 sm:p-4">
+                    <ImagenProducto
+                      url={producto?.imagenUrl ?? null}
+                      className="h-[66px] w-[68px] rounded-md border border-acero bg-white p-1 sm:w-[90px]"
+                    />
                     <div className="min-w-0 flex-1 basis-40">
-                      <p className="font-semibold">{producto?.nombre ?? "Producto retirado"}</p>
+                      {producto ? (
+                        <Link
+                          to={`/producto/${producto.id}`}
+                          className="font-titulo text-2xl leading-none font-bold hover:text-verde"
+                        >
+                          {producto.nombre}
+                        </Link>
+                      ) : (
+                        <p className="font-titulo text-2xl leading-none font-bold">Producto retirado</p>
+                      )}
                       {producto && (
-                        <p className="text-sm text-tinta-suave">{formatoPesos(producto.precio)} cada uno</p>
+                        <p className="mt-1 text-sm text-tinta-suave">{formatoPesos(producto.precio)} / unidad</p>
                       )}
                       {problema && <p className="text-sm font-semibold text-rojo">{problema}</p>}
                     </div>
@@ -109,37 +142,47 @@ export default function Carrito() {
                       />
                     )}
                     {producto && (
-                      <span className="min-w-28 text-right font-titulo text-2xl font-semibold tabular-nums">
+                      <span className="min-w-28 text-right text-lg font-bold tabular-nums">
                         {formatoPesos(producto.precio * cantidad)}
                       </span>
                     )}
-                    <Accion
-                      peligro
+                    <button
+                      type="button"
+                      className={`${claseBoton("secundario")} px-3! text-rojo`}
                       onClick={() => cambiar(id, 0)}
                       aria-label={`Quitar ${producto?.nombre ?? "producto retirado"} del carrito`}
                     >
-                      Quitar
-                    </Accion>
+                      <Icono nombre="basura" tamano={17} />
+                    </button>
                   </li>
                 ))}
               </ul>
-              <section aria-label="Resumen" className="grid justify-items-start gap-4 bg-white p-6">
-                <p className="text-tinta-suave">
-                  Total de {unidades(lineas.reduce((suma, { cantidad }) => suma + cantidad, 0))}
-                </p>
-                <EtiquetaPrecio valor={total} grande />
-                <Boton className="w-full" disabled={comprando || hayProblemas} onClick={comprar}>
-                  {textoComprar}
+              <section aria-labelledby="titulo-resumen" className="rounded-lg border border-acero bg-white p-5">
+                <h2 id="titulo-resumen" className="uppercase">
+                  Resumen
+                </h2>
+                <div className="mt-4 flex justify-between text-tinta-suave">
+                  <span>Subtotal ({unidades(lineas.reduce((suma, { cantidad }) => suma + cantidad, 0))})</span>
+                  <span className="tabular-nums">{formatoPesos(total)}</span>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-acero pt-4">
+                  <strong>Total</strong>
+                  <EtiquetaPrecio valor={total} />
+                </div>
+                <Boton className="mt-4 w-full" disabled={comprando || hayProblemas} onClick={comprar}>
+                  {textoComprar} {!comprando && <Icono nombre="flecha" tamano={17} />}
                 </Boton>
-                {error ? (
-                  <Aviso>{error}</Aviso>
-                ) : (
-                  <p className="text-sm text-tinta-suave">
-                    {hayProblemas
-                      ? "Ajusta los productos marcados para poder comprar."
-                      : "Confirmamos las existencias al comprar."}
-                  </p>
-                )}
+                <div className="mt-3 text-center">
+                  {error ? (
+                    <Aviso>{error}</Aviso>
+                  ) : (
+                    <p className="text-sm text-tinta-suave">
+                      {hayProblemas
+                        ? "Ajusta los productos marcados para poder comprar."
+                        : "Confirmamos las existencias al comprar."}
+                    </p>
+                  )}
+                </div>
               </section>
             </div>
           );

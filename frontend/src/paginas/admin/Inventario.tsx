@@ -4,10 +4,14 @@ import {
   Accion,
   Boton,
   Campo,
+  claseBoton,
   Consulta,
   Estado,
   Formulario,
+  Icono,
+  ImagenProducto,
   Modal,
+  type NombreIcono,
   Seleccion,
   texto,
   Vacio,
@@ -43,10 +47,34 @@ const FORMULARIOS: Record<
   Exclude<Operacion, "historial">,
   { titulo: string; cantidad: string; boton: string; motivo: boolean; minimo: number }
 > = {
-  entrada: { titulo: "Registrar entrada", cantidad: "Unidades que entran", boton: "Registrar entrada", motivo: true, minimo: 1 },
-  salida: { titulo: "Registrar salida", cantidad: "Unidades que salen", boton: "Registrar salida", motivo: true, minimo: 1 },
-  ajuste: { titulo: "Ajustar existencias", cantidad: "Unidades contadas", boton: "Guardar ajuste", motivo: true, minimo: 0 },
-  minimo: { titulo: "Cambiar mínimo", cantidad: "Avisar cuando queden", boton: "Guardar mínimo", motivo: false, minimo: 0 },
+  entrada: {
+    titulo: "Registrar entrada",
+    cantidad: "Unidades que entran",
+    boton: "Registrar entrada",
+    motivo: true,
+    minimo: 1,
+  },
+  salida: {
+    titulo: "Registrar salida",
+    cantidad: "Unidades que salen",
+    boton: "Registrar salida",
+    motivo: true,
+    minimo: 1,
+  },
+  ajuste: {
+    titulo: "Ajustar existencias",
+    cantidad: "Unidades contadas",
+    boton: "Guardar ajuste",
+    motivo: true,
+    minimo: 0,
+  },
+  minimo: {
+    titulo: "Cambiar mínimo",
+    cantidad: "Avisar cuando queden",
+    boton: "Guardar mínimo",
+    motivo: false,
+    minimo: 0,
+  },
 };
 
 export default function Inventario() {
@@ -92,14 +120,59 @@ export default function Inventario() {
     <>
       <Encabezado titulo="Inventario">
         <Boton disabled={sinInventario.length === 0} onClick={() => setCreando(true)}>
-          Registrar producto
+          <Icono nombre="mas" tamano={18} /> Registrar producto
         </Boton>
       </Encabezado>
       <Consulta consulta={consulta}>
-        {({ inventarios }) => {
+        {({ inventarios, productos }) => {
           const filas = inventarios.filter((fila) => !filtro || fila.estado === filtro);
+          const contar = (estado: EstadoStock) => inventarios.filter((fila) => fila.estado === estado).length;
+          const metricas: { nombre: string; valor: number; detalle: string; icono: NombreIcono; color: string }[] = [
+            {
+              nombre: "Total de unidades",
+              valor: inventarios.reduce((suma, fila) => suma + fila.cantidad, 0),
+              detalle: `En ${inventarios.length} referencias`,
+              icono: "caja",
+              color: "border-t-verde [&_.icono]:bg-verde-claro [&_.icono]:text-verde-oscuro",
+            },
+            {
+              nombre: "Stock bajo",
+              valor: contar("STOCK_BAJO"),
+              detalle: "Referencias por reponer",
+              icono: "alerta",
+              color: "border-t-[#d39b13] [&_.icono]:bg-ambar-claro [&_.icono]:text-ambar",
+            },
+            {
+              nombre: "Agotados",
+              valor: contar("AGOTADO"),
+              detalle: "Referencias sin unidades",
+              icono: "menos",
+              color: "border-t-rojo [&_.icono]:bg-rojo-claro [&_.icono]:text-rojo",
+            },
+          ];
           return (
             <>
+              <section aria-label="Resumen de inventario" className="mb-6 grid gap-3 sm:grid-cols-3">
+                {metricas.map((metrica) => (
+                  <div
+                    key={metrica.nombre}
+                    className={`rounded-lg border border-t-4 border-acero bg-white p-4 ${metrica.color}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-tinta-suave">{metrica.nombre}</p>
+                        <p className="font-titulo text-5xl leading-none font-bold tabular-nums">
+                          {String(metrica.valor).padStart(2, "0")}
+                        </p>
+                      </div>
+                      <span className="icono grid size-11 place-items-center rounded-lg">
+                        <Icono nombre={metrica.icono} tamano={22} />
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-tinta-suave">{metrica.detalle}</p>
+                  </div>
+                ))}
+              </section>
               <fieldset aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
                 {FILTROS.map(([valor, nombre]) => (
                   <button
@@ -107,7 +180,7 @@ export default function Inventario() {
                     type="button"
                     aria-pressed={filtro === valor}
                     onClick={() => setFiltro(valor)}
-                    className="min-h-9 rounded-md bg-white px-3.5 text-sm font-semibold hover:bg-acero aria-pressed:bg-tinta aria-pressed:text-white"
+                    className={claseBoton(filtro === valor ? "principal" : "secundario")}
                   >
                     {nombre} ({valor ? inventarios.filter((fila) => fila.estado === valor).length : inventarios.length})
                   </button>
@@ -121,8 +194,21 @@ export default function Inventario() {
                 <Tabla columnas={["Producto", "Existencias", "Mínimo", "Estado", ""]}>
                   {filas.map((fila) => (
                     <tr key={fila.id}>
-                      <td className="min-w-48 font-semibold">{nombreDe(fila.productoId)}</td>
-                      <td className="tabular-nums">{fila.cantidad}</td>
+                      <td className="min-w-56">
+                        <div className="flex items-center gap-2">
+                          <ImagenProducto
+                            url={productos.get(fila.productoId)?.imagenUrl ?? null}
+                            className="size-12 shrink-0 rounded-md border border-acero bg-white p-0.5"
+                          />
+                          <div>
+                            <b>{nombreDe(fila.productoId)}</b>
+                            <p className="text-sm text-tinta-suave">{productos.get(fila.productoId)?.referencia}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <strong className="font-titulo text-2xl tabular-nums">{fila.cantidad}</strong>
+                      </td>
                       <td className="tabular-nums">{fila.stockMinimo}</td>
                       <td>
                         <Estado valor={fila.estado} />
@@ -243,7 +329,10 @@ function Historial({ productoId }: Readonly<{ productoId: number }>) {
         ) : (
           <ul>
             {movimientos.map((movimiento) => (
-              <li key={movimiento.id} className="flex justify-between gap-4 border-t border-acero py-3 first:border-t-0">
+              <li
+                key={movimiento.id}
+                className="flex justify-between gap-4 border-t border-acero py-3 first:border-t-0"
+              >
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{movimiento.motivo}</p>
                   <p className="text-sm text-tinta-suave">
