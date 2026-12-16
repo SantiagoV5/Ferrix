@@ -54,7 +54,7 @@ export default function Categorias() {
                     <Marca tono={fila.activa ? "bien" : "neutro"}>{fila.activa ? "Visible" : "Oculta"}</Marca>
                   </td>
                   <td>
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
                       <Accion aria-label={`Editar ${fila.nombre}`} onClick={() => setEditando(fila)}>
                         Editar
                       </Accion>

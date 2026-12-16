@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { Aviso, Campo, Formulario, texto, Titular, valor } from "../componentes/ui";
 import { useSesion } from "../contexto/sesion";
@@ -7,6 +8,7 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
   const { sesion, expirada, ingresar } = useSesion();
   const navegar = useNavigate();
   const { state } = useLocation();
+  const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const desde: string | undefined = state?.desde;
   const esRegistro = modo === "registro";
 
@@ -23,19 +25,17 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
   return (
     <div className="mx-auto my-2 grid max-w-4xl overflow-hidden rounded-xl border border-acero bg-white md:grid-cols-[.9fr_1.1fr]">
       <aside className="relative isolate flex min-h-[185px] flex-col justify-end overflow-hidden bg-noche px-6 py-6 text-white md:p-8">
-        <img
-          src="/ferrix/taller.webp"
-          alt=""
-          className="absolute inset-0 -z-20 size-full object-cover object-right"
-          onError={(evento) => {
-            evento.currentTarget.hidden = true;
-          }}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-br from-[#0b2117] via-[#123f28] to-verde" />
+        <div
+          aria-hidden="true"
+          className="absolute -top-20 -right-16 size-64 rounded-full border-[22px] border-white/5"
         />
-        <div className="absolute inset-0 -z-10 bg-[#102b1f]/75" />
-        <p className="text-sm font-bold tracking-widest text-etiqueta uppercase">Ferretería Ferrix</p>
-        <p className="mt-2 max-w-60 font-titulo text-4xl leading-none font-bold uppercase md:text-5xl">
-          Para el trabajo bien hecho.
-        </p>
+        <div className="relative">
+          <p className="text-sm font-bold tracking-widest text-etiqueta uppercase">Ferretería Ferrix</p>
+          <p className="mt-2 max-w-60 font-titulo text-4xl leading-none font-bold uppercase md:text-5xl">
+            Para el trabajo bien hecho.
+          </p>
+        </div>
       </aside>
       <section className="p-5 sm:p-8">
         <Titular antetitulo="Mi cuenta" titulo={esRegistro ? "Crear cuenta" : "Ingresar"}>
@@ -72,17 +72,29 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
                   required
                   error={errores.correo}
                 />
-                <Campo
-                  etiqueta="Contraseña"
-                  name="contrasena"
-                  type="password"
-                  autoComplete={esRegistro ? "new-password" : "current-password"}
-                  minLength={esRegistro ? 8 : undefined}
-                  maxLength={72}
-                  required
-                  ayuda={esRegistro ? "Mínimo 8 caracteres." : undefined}
-                  error={errores.contrasena}
-                />
+                <div className="relative">
+                  <Campo
+                    etiqueta="Contraseña"
+                    name="contrasena"
+                    type={mostrarContrasena ? "text" : "password"}
+                    autoComplete={esRegistro ? "new-password" : "current-password"}
+                    minLength={esRegistro ? 8 : undefined}
+                    maxLength={72}
+                    required
+                    ayuda={esRegistro ? "Mínimo 8 caracteres." : undefined}
+                    error={errores.contrasena}
+                    className="pr-20"
+                  />
+                  <button
+                    type="button"
+                    aria-label={mostrarContrasena ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    aria-pressed={mostrarContrasena}
+                    onClick={() => setMostrarContrasena((mostrar) => !mostrar)}
+                    className="absolute top-[1.625rem] right-1 inline-flex min-h-9 items-center rounded px-2 text-sm font-bold text-verde hover:bg-verde-claro focus-visible:outline-2 focus-visible:outline-verde focus-visible:outline-offset-1"
+                  >
+                    {mostrarContrasena ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
               </>
             )}
           </Formulario>
