@@ -102,6 +102,31 @@ export function Logo() {
   );
 }
 
+export function HerramientasDecorativas() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] items-end justify-center gap-1 overflow-hidden md:flex"
+    >
+      <img
+        src="/productos/martillo.svg"
+        alt=""
+        className="w-[27%] max-w-36 translate-y-[14%] drop-shadow-lg"
+      />
+      <img
+        src="/productos/taladro.svg"
+        alt=""
+        className="w-[48%] max-w-52 drop-shadow-lg"
+      />
+      <img
+        src="/productos/flexometro.svg"
+        alt=""
+        className="w-[27%] max-w-36 translate-y-[14%] drop-shadow-lg"
+      />
+    </div>
+  );
+}
+
 /** Título de página con la línea amarilla y el texto pequeño encima. */
 export function Titular({
   antetitulo,
@@ -132,7 +157,7 @@ export function Accion({
   return (
     <button
       type="button"
-      className={`min-h-8 font-semibold underline-offset-4 hover:underline ${peligro ? "text-rojo" : "text-verde"} ${className}`}
+      className={`inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline ${peligro ? "text-rojo" : "text-verde"} ${className}`}
       {...props}
     />
   );

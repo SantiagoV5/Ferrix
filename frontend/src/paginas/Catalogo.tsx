@@ -1,8 +1,18 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import TarjetaProducto from "../componentes/TarjetaProducto";
-import { claseBoton, Consulta, Icono, iconoCategoria, Vacio, type NombreIcono } from "../componentes/ui";
+import {
+  claseBoton,
+  claseCampo,
+  Consulta,
+  HerramientasDecorativas,
+  Icono,
+  iconoCategoria,
+  Vacio,
+  type NombreIcono,
+} from "../componentes/ui";
 import { api } from "../lib/api";
-import type { Disponibilidad } from "../lib/tipos";
+import type { Disponibilidad, EstadoStock } from "../lib/tipos";
 import { useDatos } from "../lib/useDatos";
 
 /** Map de existencias por producto, o null si inventario no responde: el catálogo se muestra igual. */
@@ -24,19 +34,16 @@ function Portada() {
   return (
     <>
       <section className="relative isolate min-h-[300px] overflow-hidden rounded-[13px] bg-noche text-white md:min-h-[322px]">
-        <img
-          src="/ferrix/taller.webp"
-          alt=""
-          className="absolute inset-0 -z-20 size-full object-cover object-[66%_center] md:object-center"
-          onError={(evento) => {
-            evento.currentTarget.hidden = true;
-          }}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-linear-to-br from-[#0b2117] via-[#123f28] to-verde"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[#092318]/70 md:bg-transparent md:bg-linear-to-r md:from-[#0b2117] md:via-[#10281a]/65 md:to-transparent"
+          className="absolute right-[18%] bottom-[-9rem] size-72 rounded-full border-[24px] border-white/5"
         />
-        <div className="relative max-w-[600px] px-6 py-8 sm:px-10 md:py-9 lg:px-12">
+        <HerramientasDecorativas />
+        <div className="relative z-10 max-w-[600px] px-6 py-8 sm:px-10 md:max-w-[58%] md:py-9 lg:px-12">
           <p className="mb-3 flex items-center gap-2 text-sm font-bold tracking-[.15em] text-etiqueta uppercase">
             <span className="h-[3px] w-6 bg-etiqueta" /> Equipa tu próximo proyecto
           </p>
@@ -52,9 +59,6 @@ function Portada() {
             Explorar catálogo <Icono nombre="flecha" tamano={17} />
           </a>
         </div>
-        <span className="absolute right-5 bottom-4 hidden border-r-2 border-etiqueta pr-2 text-xs font-bold tracking-[.16em] uppercase lg:block">
-          Ferrix / Serie taller
-        </span>
       </section>
       <section
         aria-label="Beneficios de Ferrix"
@@ -81,6 +85,8 @@ function Portada() {
 
 export default function Catalogo() {
   const [parametros] = useSearchParams();
+  const [orden, setOrden] = useState("relevancia");
+  const [filtroEstado, setFiltroEstado] = useState<EstadoStock | "">("");
   const termino = parametros.get("q") ?? "";
   const categoriaId = parametros.get("categoria") ?? "";
   const categorias = useDatos(api.categorias, []);
@@ -113,11 +119,6 @@ export default function Catalogo() {
             </p>
             <h1 className="text-5xl! leading-none">{titulo}</h1>
           </div>
-          {catalogo.datos && (
-            <p className="text-sm font-semibold text-tinta-suave">
-              {catalogo.datos.productos.length} {catalogo.datos.productos.length === 1 ? "producto" : "productos"}
-            </p>
-          )}
         </div>
         <nav
           aria-label="Categorías"
@@ -138,34 +139,101 @@ export default function Catalogo() {
             );
           })}
         </nav>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="grid gap-1 text-sm font-semibold">
+            Ordenar por
+            <select className={claseCampo} value={orden} onChange={(evento) => setOrden(evento.currentTarget.value)}>
+              <option value="relevancia">Recomendados</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+              <option value="nombre">Nombre: A–Z</option>
+            </select>
+          </label>
+          {catalogo.datos?.stock !== null && catalogo.datos && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Disponibilidad
+              <select
+                className={claseCampo}
+                value={filtroEstado}
+                onChange={(evento) => {
+                  const valor = evento.currentTarget.value;
+                  setFiltroEstado(
+                    valor === "DISPONIBLE" || valor === "STOCK_BAJO" || valor === "AGOTADO" ? valor : "",
+                  );
+                }}
+              >
+                <option value="">Todos los estados</option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="STOCK_BAJO">Stock bajo</option>
+                <option value="AGOTADO">Agotado</option>
+              </select>
+            </label>
+          )}
+        </div>
         <div className="mt-4">
           <Consulta consulta={catalogo}>
-            {({ productos, stock }) =>
-              productos.length === 0 ? (
-                <Vacio
-                  titulo={termino || categoriaId ? "No encontramos productos" : "Todavía no hay productos a la venta"}
-                >
-                  {(termino || categoriaId) && (
-                    <>
-                      <p>Prueba con otra palabra o mira todo el catálogo.</p>
-                      <Link to="/" className={claseBoton()}>
-                        Ver todo
-                      </Link>
-                    </>
+            {({ productos, stock }) => {
+              const filtrados = productos.filter(
+                (producto) =>
+                  !filtroEstado || stock === null || stock?.get(producto.id)?.estado === filtroEstado ||
+                  (filtroEstado === "AGOTADO" && !stock?.has(producto.id)),
+              );
+              const visibles = [...filtrados];
+              if (orden === "precio-asc") visibles.sort((a, b) => a.precio - b.precio);
+              if (orden === "precio-desc") visibles.sort((a, b) => b.precio - a.precio);
+              if (orden === "nombre") visibles.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+              return (
+                <>
+                  <p className="mb-3 text-sm font-semibold text-tinta-suave" aria-live="polite">
+                    {visibles.length} {visibles.length === 1 ? "producto" : "productos"}
+                  </p>
+                  {visibles.length === 0 ? (
+                    <Vacio
+                      titulo={
+                        productos.length === 0
+                          ? termino || categoriaId
+                            ? "No encontramos productos"
+                            : "Todavía no hay productos a la venta"
+                          : "No hay productos con este estado"
+                      }
+                    >
+                      {productos.length > 0 ? (
+                        <button
+                          type="button"
+                          className={claseBoton("secundario")}
+                          onClick={() => setFiltroEstado("")}
+                        >
+                          Mostrar todos los estados
+                        </button>
+                      ) : (
+                        (termino || categoriaId) && (
+                          <>
+                            <p>Prueba con otra palabra o mira todo el catálogo.</p>
+                            <Link to="/" className={claseBoton()}>
+                              Ver todo
+                            </Link>
+                          </>
+                        )
+                      )}
+                    </Vacio>
+                  ) : (
+                    <ul
+                      aria-busy={catalogo.cargando}
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
+                    >
+                      {visibles.map((producto) => (
+                        <TarjetaProducto
+                          key={producto.id}
+                          producto={producto}
+                          stock={stock === null ? null : stock.get(producto.id)}
+                        />
+                      ))}
+                    </ul>
                   )}
-                </Vacio>
-              ) : (
-                <ul aria-busy={catalogo.cargando} className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-                  {productos.map((producto) => (
-                    <TarjetaProducto
-                      key={producto.id}
-                      producto={producto}
-                      stock={stock === null ? null : stock.get(producto.id)}
-                    />
-                  ))}
-                </ul>
-              )
-            }
+                </>
+              );
+            }}
           </Consulta>
         </div>
       </section>

@@ -7,7 +7,7 @@ Tiene dos zonas:
 - **Tienda** (`/`): la ve cualquier visitante. Con una cuenta `CLIENTE` se puede además comprar y consultar el historial propio.
 - **Panel de administración** (`/admin`): solo para cuentas `ADMIN`. Desde ahí se administran compras, productos, categorías, inventario y usuarios.
 
-Las capturas están en [`docs/capturas`](../capturas). Se tomaron con el sistema levantado con Docker Compose y los datos de [`database/datos-demo.sql`](../../database/datos-demo.sql), más dos clientes de ejemplo (Ana y Carlos). Las de escritorio miden 1280 × 800 y las de móvil 390 × 844.
+Las capturas están en [`docs/capturas`](../capturas). Se tomaron con el sistema levantado con Docker Compose y los datos de [`database/datos-demo.sql`](../../database/datos-demo.sql), más dos clientes de ejemplo (Ana y Carlos). Las de escritorio miden 1280 × 800 y las de móvil 390 × 844. Algunas capturas corresponden a una versión anterior de la interfaz; conviene regenerarlas para que coincidan con el frontend actual.
 
 ## Mapa de rutas
 
@@ -39,7 +39,9 @@ Las capturas están en [`docs/capturas`](../capturas). Se tomaron con el sistema
 
 ![Inicio de sesión](../capturas/01-ingresar.png)
 
-Pide correo y contraseña. Si los datos son correctos, lleva al cliente a la tienda y al administrador a `/admin/compras`. El panel verde de la izquierda repite el concepto visual de la tienda: productos sobre un estante con su etiqueta de precio. En móvil ese panel se oculta.
+Pide correo y contraseña. Si los datos son correctos, lleva al cliente a la tienda y al administrador a `/admin/compras`. El panel verde de la izquierda usa la paleta de Ferrix y formas geométricas decorativas, y permanece visible también en móvil.
+
+El campo de contraseña permite alternar entre texto visible y oculto sin cambiar el valor escrito.
 
 ![Error al iniciar sesión](../capturas/02-ingresar-error.png)
 
@@ -57,7 +59,7 @@ Crea siempre una cuenta `CLIENTE`, porque el registro público no puede crear ad
 
 ![Catálogo](../capturas/04-catalogo.png)
 
-Es la página de inicio. Muestra los productos activos en una cuadrícula que se adapta al ancho: 1, 2, 3 o 4 columnas. Cada tarjeta lleva imagen, precio en la etiqueta amarilla, nombre, referencia, disponibilidad y el botón **Agregar**, que suma una unidad al carrito.
+Es la página de inicio. Muestra los productos activos en una cuadrícula de 1 columna en móvil, 2 en pantallas medianas y 4 en escritorio. Se puede ordenar por relevancia, precio o nombre, y filtrar por disponibilidad cuando el servicio de inventario responde. Cada tarjeta lleva imagen, precio en la etiqueta amarilla, nombre, referencia, disponibilidad y el botón **Agregar**, que suma una unidad al carrito.
 
 La disponibilidad viene del endpoint público `GET /api/inventario/disponibilidad`:
 
@@ -209,7 +211,7 @@ La interfaz se diseñó primero para móvil y se adapta a pantallas más anchas.
 - Las categorías se desplazan de lado.
 - La cuadrícula del catálogo pasa a una columna.
 - En el carrito, el resumen queda debajo de los productos.
-- En el panel, el menú lateral pasa arriba y las tablas se desplazan de lado.
+- En el panel, el menú lateral pasa arriba, las acciones de tabla se acomodan en varias filas y las tablas anchas se pueden desplazar horizontalmente con teclado o tacto.
 
 ## Flujo completo de una compra
 

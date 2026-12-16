@@ -139,7 +139,12 @@ export function Encabezado({ titulo, children }: Readonly<{ titulo: string; chil
 
 export function Tabla({ columnas, children }: Readonly<{ columnas: string[]; children: ReactNode }>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-acero bg-white">
+    <div
+      role="region"
+      aria-label="Tabla; desplázate horizontalmente para ver todas las columnas"
+      tabIndex={0}
+      className="overflow-x-auto rounded-lg border border-acero bg-white"
+    >
       <table className="w-full border-collapse text-left text-sm [&_td]:border-t [&_td]:border-[#e4e9e6] [&_td]:px-3 [&_td]:py-3 [&_td]:align-middle xl:[&_td]:px-4">
         <thead className="bg-[#f0f5f2] text-tinta-suave">
           <tr>

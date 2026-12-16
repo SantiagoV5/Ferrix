@@ -81,7 +81,7 @@ export default function Productos() {
                     <Marca tono={fila.activo ? "bien" : "neutro"}>{fila.activo ? "A la venta" : "Retirado"}</Marca>
                   </td>
                   <td>
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
                       <Accion aria-label={`Editar ${fila.nombre}`} onClick={() => setEditando(fila)}>
                         Editar
                       </Accion>

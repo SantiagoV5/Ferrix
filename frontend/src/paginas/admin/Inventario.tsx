@@ -214,7 +214,7 @@ export default function Inventario() {
                         <Estado valor={fila.estado} />
                       </td>
                       <td>
-                        <div className="flex gap-4">
+                        <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:flex-wrap">
                           {OPERACIONES.map(([operacion, nombre]) => (
                             <Accion
                               key={operacion}
