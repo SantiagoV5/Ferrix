@@ -1,13 +1,7 @@
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { Aviso, Campo, EtiquetaPrecio, Formulario, ImagenProducto, texto, valor } from "../componentes/ui";
+import { Aviso, Campo, Formulario, texto, Titular, valor } from "../componentes/ui";
 import { useSesion } from "../contexto/sesion";
 import { api } from "../lib/api";
-
-const ESTANTE = [
-  ["martillo", 34900],
-  ["bombillo", 7900],
-  ["flexometro", 21900],
-] as const;
 
 export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro" }>) {
   const { sesion, expirada, ingresar } = useSesion();
@@ -27,27 +21,31 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
   }
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <div className="flex flex-col bg-verde md:flex-1">
-        <Link to="/" className="px-6 py-4 font-titulo text-4xl leading-11 font-bold text-white md:px-14 md:py-12">
-          Ferrix
-        </Link>
-        <div className="mt-auto hidden md:mb-30 md:block" aria-hidden="true">
-          <div className="grid grid-cols-3 justify-items-center px-8">
-            {ESTANTE.map(([nombre]) => (
-              <ImagenProducto key={nombre} url={`/productos/${nombre}.svg`} className="h-42 w-full" />
-            ))}
-          </div>
-          <div className="grid grid-cols-3 justify-items-center bg-acero px-8 py-3">
-            {ESTANTE.map(([nombre, precio]) => (
-              <EtiquetaPrecio key={nombre} valor={precio} />
-            ))}
-          </div>
-        </div>
-      </div>
-      <main className="flex flex-1 items-start justify-center bg-white px-6 py-10 md:items-center">
-        <div className="grid w-full max-w-90 gap-5">
-          <h1>{esRegistro ? "Crea tu cuenta" : "Ingresa a tu cuenta"}</h1>
+    <div className="mx-auto my-2 grid max-w-4xl overflow-hidden rounded-xl border border-acero bg-white md:grid-cols-[.9fr_1.1fr]">
+      <aside className="relative isolate flex min-h-[185px] flex-col justify-end overflow-hidden bg-noche px-6 py-6 text-white md:p-8">
+        <img
+          src="/ferrix/taller.webp"
+          alt=""
+          className="absolute inset-0 -z-20 size-full object-cover object-right"
+          onError={(evento) => {
+            evento.currentTarget.hidden = true;
+          }}
+        />
+        <div className="absolute inset-0 -z-10 bg-[#102b1f]/75" />
+        <p className="text-sm font-bold tracking-widest text-etiqueta uppercase">Ferretería Ferrix</p>
+        <p className="mt-2 max-w-60 font-titulo text-4xl leading-none font-bold uppercase md:text-5xl">
+          Para el trabajo bien hecho.
+        </p>
+      </aside>
+      <section className="p-5 sm:p-8">
+        <Titular antetitulo="Mi cuenta" titulo={esRegistro ? "Crear cuenta" : "Ingresar"}>
+          <p>
+            {esRegistro
+              ? "Regístrate para comprar y ver tus pedidos."
+              : "Ingresa para comprar y consultar tus pedidos."}
+          </p>
+        </Titular>
+        <div className="mt-6 grid gap-4">
           {expirada && !esRegistro && (
             <Aviso tono="atencion">Tu sesión terminó. Ingresa de nuevo para continuar.</Aviso>
           )}
@@ -55,13 +53,21 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
             {(errores) => (
               <>
                 {esRegistro && (
-                  <Campo etiqueta="Nombre" name="nombre" autoComplete="name" maxLength={100} required error={errores.nombre} />
+                  <Campo
+                    etiqueta="Nombre completo"
+                    name="nombre"
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                    error={errores.nombre}
+                  />
                 )}
                 <Campo
-                  etiqueta="Correo"
+                  etiqueta="Correo electrónico"
                   name="correo"
                   type="email"
                   autoComplete="email"
+                  placeholder="correo@ejemplo.com"
                   maxLength={150}
                   required
                   error={errores.correo}
@@ -80,18 +86,18 @@ export default function Acceso({ modo }: Readonly<{ modo: "ingresar" | "registro
               </>
             )}
           </Formulario>
-          <p>
-            {esRegistro ? "¿Ya tienes cuenta? " : "¿Primera vez aquí? "}
+          <p className="text-sm text-tinta-suave">
+            {esRegistro ? "¿Ya tienes cuenta? " : "¿Aún no tienes cuenta? "}
             <Link
               to={esRegistro ? "/ingresar" : "/registro"}
               state={state}
-              className="font-semibold text-verde underline underline-offset-4"
+              className="inline-flex min-h-11 items-center font-bold text-verde hover:underline"
             >
-              {esRegistro ? "Ingresa" : "Crea tu cuenta"}
+              {esRegistro ? "Ingresar" : "Regístrate"}
             </Link>
           </p>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

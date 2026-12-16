@@ -34,9 +34,9 @@ export default function App() {
   return (
     <Suspense fallback={null}>
       <Routes>
-        <Route path="/ingresar" element={<Acceso key="ingresar" modo="ingresar" />} />
-        <Route path="/registro" element={<Acceso key="registro" modo="registro" />} />
         <Route element={<Tienda />}>
+          <Route path="ingresar" element={<Acceso key="ingresar" modo="ingresar" />} />
+          <Route path="registro" element={<Acceso key="registro" modo="registro" />} />
           <Route index element={<Catalogo />} />
           <Route path="producto/:id" element={<Producto />} />
           <Route path="carrito" element={<Carrito />} />

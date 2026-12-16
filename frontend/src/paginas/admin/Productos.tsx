@@ -8,6 +8,8 @@ import {
   Casilla,
   Consulta,
   Formulario,
+  Icono,
+  ImagenProducto,
   Marca,
   Modal,
   Seleccion,
@@ -46,21 +48,33 @@ export default function Productos() {
     <>
       <Encabezado titulo="Productos">
         <Boton disabled={!consulta.datos?.categorias.length} onClick={() => setEditando("nuevo")}>
-          Crear producto
+          <Icono nombre="mas" tamano={18} /> Nuevo producto
         </Boton>
       </Encabezado>
       <Consulta consulta={consulta}>
         {({ productos, categorias }) =>
           productos.length === 0 ? (
             <Vacio titulo="Todavía no hay productos">
-              <p>{categorias.length === 0 ? "Primero crea una categoría." : "Crea el primero para abrir el catálogo."}</p>
+              <p>
+                {categorias.length === 0 ? "Primero crea una categoría." : "Crea el primero para abrir el catálogo."}
+              </p>
             </Vacio>
           ) : (
-            <Tabla columnas={["Referencia", "Nombre", "Categoría", "Precio", "Estado", ""]}>
+            <Tabla columnas={["Producto", "Categoría", "Precio", "Estado", ""]}>
               {productos.map((fila) => (
                 <tr key={fila.id}>
-                  <td className="whitespace-nowrap">{fila.referencia}</td>
-                  <td className="min-w-48 font-semibold">{fila.nombre}</td>
+                  <td className="min-w-56">
+                    <div className="flex items-center gap-2">
+                      <ImagenProducto
+                        url={fila.imagenUrl}
+                        className="size-12 shrink-0 rounded-md border border-acero bg-white p-0.5"
+                      />
+                      <div>
+                        <b>{fila.nombre}</b>
+                        <p className="text-sm text-tinta-suave">{fila.referencia}</p>
+                      </div>
+                    </div>
+                  </td>
                   <td>{fila.categoriaNombre}</td>
                   <td className="whitespace-nowrap tabular-nums">{formatoPesos(fila.precio)}</td>
                   <td>
@@ -88,7 +102,14 @@ export default function Productos() {
           <Formulario alEnviar={guardar} boton={producto ? "Guardar cambios" : "Crear producto"}>
             {(errores) => (
               <>
-                <Campo etiqueta="Nombre" name="nombre" defaultValue={producto?.nombre} maxLength={150} required error={errores.nombre} />
+                <Campo
+                  etiqueta="Nombre"
+                  name="nombre"
+                  defaultValue={producto?.nombre}
+                  maxLength={150}
+                  required
+                  error={errores.nombre}
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Campo
                     etiqueta="Referencia"

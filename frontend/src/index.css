@@ -1,48 +1,67 @@
 @import "tailwindcss";
 
+/* Paleta del diseño de Figma con los nombres que ya usa el proyecto */
 @theme {
   --font-sans: "Barlow", system-ui, sans-serif;
-  --font-titulo: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --font-titulo: "Barlow Condensed", "Arial Narrow", "Barlow", sans-serif;
 
   --color-verde: #1b5e3b;
   --color-verde-oscuro: #123f28;
   --color-verde-claro: #e3efe8;
+  --color-noche: #132b20;
   --color-acero: #d3dbdd;
   --color-acero-claro: #eef2f3;
+  --color-papel: #f7f8f6;
+  --color-borde: #aab8b1;
   --color-etiqueta: #ffd21f;
   --color-tinta: #17231d;
-  --color-tinta-suave: #55645c;
+  --color-tinta-suave: #4e5d56;
   --color-rojo: #b42318;
-  --color-rojo-claro: #fce9e7;
+  --color-rojo-claro: #fae9e7;
+  --color-ambar: #6c4700;
+  --color-ambar-claro: #fff0c1;
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
   body {
-    @apply min-w-80 bg-acero-claro font-sans text-tinta antialiased;
+    @apply min-w-80 bg-papel font-sans text-tinta antialiased;
   }
 
   h1 {
-    @apply font-titulo text-4xl leading-11 font-bold text-balance;
+    @apply font-titulo text-5xl leading-[.95] font-bold text-balance uppercase sm:text-6xl;
   }
 
   h2 {
-    @apply font-titulo text-2xl font-semibold;
+    @apply font-titulo text-3xl leading-none font-bold;
   }
 
   button:not(:disabled),
+  select,
   summary {
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-tinta);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px #fff;
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 dialog::backdrop {
-  background: rgb(18 63 40 / 60%);
+  background: rgb(17 37 27 / 65%);
 }
 
 /* La etiqueta del carrito salta una vez cuando se agrega un producto */

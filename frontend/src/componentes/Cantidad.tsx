@@ -1,4 +1,7 @@
-const boton = "size-11 text-xl font-semibold hover:bg-acero disabled:text-tinta-suave/50 disabled:hover:bg-transparent";
+import { Icono } from "./ui";
+
+const boton =
+  "grid size-11 place-items-center hover:bg-verde-claro disabled:text-tinta-suave/50 disabled:hover:bg-transparent";
 
 export default function Cantidad({
   valor,
@@ -13,7 +16,7 @@ export default function Cantidad({
 }>) {
   const de = nombre ? ` de ${nombre}` : "";
   return (
-    <fieldset aria-label={`Cantidad${de}`} className="flex w-fit items-center rounded-md bg-acero-claro">
+    <fieldset aria-label={`Cantidad${de}`} className="flex w-fit items-center rounded-md border border-acero bg-white">
       <button
         type="button"
         className={`${boton} rounded-l-md`}
@@ -21,9 +24,9 @@ export default function Cantidad({
         disabled={valor <= 1}
         onClick={() => alCambiar(valor - 1)}
       >
-        −
+        <Icono nombre="menos" tamano={16} />
       </button>
-      <span aria-live="polite" className="min-w-8 text-center font-semibold tabular-nums">
+      <span aria-live="polite" className="min-w-8 text-center font-bold tabular-nums">
         {valor}
       </span>
       <button
@@ -33,7 +36,7 @@ export default function Cantidad({
         disabled={valor >= maximo}
         onClick={() => alCambiar(valor + 1)}
       >
-        +
+        <Icono nombre="mas" tamano={16} />
       </button>
     </fieldset>
   );
